@@ -25,3 +25,8 @@ jobs:
         run: |
           claude plugin validate . --strict
           claude plugin validate ./plugins/lantern-promos --strict
+      - name: Install Gemini CLI
+        # Pinned for the same reason.
+        run: npm install --global @google/gemini-cli@0.72.0
+      - name: Validate the Gemini CLI extension
+        run: gemini extensions validate .

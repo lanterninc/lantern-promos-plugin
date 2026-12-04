@@ -10,6 +10,7 @@ npm run validate
 npm run check:live
 claude plugin validate .
 claude plugin validate ./plugins/lantern-promos
+gemini extensions validate .
 ```
 
 Then run the steps in [e2e-checklist.md](e2e-checklist.md) with `claude --plugin-dir ./plugins/lantern-promos`.
@@ -50,6 +51,27 @@ To update an uploaded plugin, open it, select **More actions**, then **Replace f
 - Perplexity's Discover tab lists only plugins Perplexity publishes, and it has no submission process for others yet.
 - A plugin with skills needs a Perplexity plan that includes Perplexity Computer.
 - In an organization, members need an admin to allow personal plugins and custom connectors.
+
+## Gemini
+
+Google takes Lantern Promos in two places.
+
+- **The Gemini app** takes the live server as a connected app, which Google reviews. No file in this repo is involved. The steps and the listing text are in [gemini-connected-app.md](gemini-connected-app.md).
+- **Gemini CLI** installs this repo as an extension, described below.
+
+### Gemini CLI
+
+Gemini CLI installs a repo's root as the extension. It reads `gemini-extension.json` there, which names the connector, and loads the skill from the root copy in `skills/`, the same one Perplexity reads. Its commands are TOML files, so `/lantern-promos:codes` and `/lantern-promos:deals` do not carry over. The skill covers the same requests.
+
+```bash
+gemini extensions install https://github.com/lanterninc/lantern-promos-plugin
+```
+
+`npm run validate` checks that `gemini-extension.json` keeps the plugin's name and version and declares the connector the way `.mcp.json` does: `"type": "http"` and the one fixed address. Gemini CLI 0.72 warns that its older `httpUrl` field is deprecated. Bump the extension's `version` with the plugin's. CI also runs `gemini extensions validate .` with a pinned Gemini CLI.
+
+- **The gallery.** [geminicli.com/extensions](https://geminicli.com/extensions/browse/) lists public repos that carry the `gemini-cli-extension` topic and pass Google's validation. There is no submission step. Google crawls tagged repos daily, so a new listing can take a day or two.
+- **Updates.** Gemini CLI updates a git install from the newest commit on the branch it was installed from. If the repo ever publishes GitHub releases, each release tag must match `version`.
+- **Who can use it.** On June 18, 2026, Google moved unpaid and Google One users from Gemini CLI to Antigravity CLI, which has its own plugin format. So the extension reaches only the people who still have Gemini CLI.
 
 ## When the server changes
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Checks the repo before a release or a directory submission: the marketplace, the plugin manifest, the connector,
 // the icon, the listing README, skill and command frontmatter, the tool names the wording uses, Perplexity's limits
-// for a plugin package, the root copies Perplexity imports from the repo's own address, and no em or en dashes (or the
-// HTML entities that render as them) in any text file.
+// for a plugin package, the root copies Perplexity imports from the repo's own address, the Gemini CLI extension
+// manifest at the root, and no em or en dashes (or the HTML entities that render as them) in any text file.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -224,6 +224,42 @@ function checkRootCopies(rootDir, plugin, problems) {
   }
 }
 
+/**
+ * Checks the Gemini CLI extension manifest. Gemini CLI installs the repo's root as the extension, so the manifest sits
+ * there and the extension's skill is the root copy in skills/. Its gallery and update checks read the version, which
+ * follows the plugin's.
+ */
+function checkGemini(rootDir, plugin, problems) {
+  const file = 'gemini-extension.json';
+  const extension = readJson(rootDir, file, problems);
+  if (!extension) return;
+  const problem = (message) => problems.push({ file, line: 1, message });
+  if (extension.name !== plugin.name) problem('name must equal the marketplace entry name');
+  if (!isText(extension.description)) problem('description is missing');
+  // checkManifest reports a manifest it cannot read, so the version is compared only when there is one to compare with.
+  const manifestPath = join(plugin.dir, '.claude-plugin/plugin.json');
+  let manifest = null;
+  try {
+    manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  } catch {
+    // Already reported.
+  }
+  if (manifest && extension.version !== manifest.version) problem(`version must equal the version in ${rel(rootDir, manifestPath)}`);
+  const servers = extension.mcpServers !== null && typeof extension.mcpServers === 'object' ? extension.mcpServers : {};
+  const keys = Object.keys(servers);
+  if (keys.length !== 1 || keys[0] !== MCP_SERVER_KEY) {
+    problem(`mcpServers must hold exactly one server, named ${MCP_SERVER_KEY}`);
+    return;
+  }
+  // The same two fields as the Claude Code connector. Gemini CLI 0.72 reads them as Streamable HTTP and warns that its
+  // older httpUrl field is deprecated. Nothing else, so the extension has no headers or settings of its own.
+  const server = servers[MCP_SERVER_KEY];
+  const fields = server !== null && typeof server === 'object' ? Object.keys(server).sort().join(',') : '';
+  if (fields !== 'type,url' || server.type !== 'http' || server.url !== MCP_URL) {
+    problem(`the server must set only type, to http, and url, to ${MCP_URL}`);
+  }
+}
+
 function checkIcon(rootDir, plugin, problems) {
   const path = join(plugin.dir, '.claude-plugin/icon.png');
   const file = rel(rootDir, path);
@@ -356,7 +392,10 @@ export function validate(rootDir) {
     checkPerplexity(rootDir, plugin, problems);
   }
   // The repo root can stand in for one plugin only: the first the marketplace lists.
-  if (plugins.length > 0) checkRootCopies(rootDir, plugins[0], problems);
+  if (plugins.length > 0) {
+    checkRootCopies(rootDir, plugins[0], problems);
+    checkGemini(rootDir, plugins[0], problems);
+  }
   checkDashes(rootDir, problems);
   return problems;
 }

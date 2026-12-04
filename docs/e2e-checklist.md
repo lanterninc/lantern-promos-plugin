@@ -24,3 +24,14 @@ Import the plugin as [publishing.md](publishing.md#installing) describes. To try
 2. If Perplexity says Lantern Promos is not connected, connect it under **Plugins** and run step 1 again.
 
 Perplexity plugins carry skills and connectors, not commands, so skip steps 3 and 4 there.
+
+## Gemini CLI
+
+Install the extension from a checkout with `gemini extensions install .`, or from a branch with `gemini extensions install https://github.com/lanterninc/lantern-promos-plugin --ref <branch>`. If it is already installed, run `gemini extensions uninstall lantern-promos` first. Then, in a new Gemini CLI session:
+
+1. Run `/mcp`. It lists `lantern-promos` as connected, with its tools.
+2. Run steps 1 and 2 above. Gemini's answer should do the same as Claude's. Gemini CLI asks before each tool call, so allow it.
+
+The extension has no commands, so skip steps 3 and 4 there.
+
+For the Gemini app, see the testing steps in [gemini-connected-app.md](gemini-connected-app.md#testing).

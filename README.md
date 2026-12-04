@@ -18,6 +18,14 @@ https://github.com/lanterninc/lantern-promos-plugin
 
 More in [docs/publishing.md](docs/publishing.md#perplexity).
 
+In Gemini CLI:
+
+```
+gemini extensions install https://github.com/lanterninc/lantern-promos-plugin
+```
+
+The Gemini app takes Lantern Promos as a connected app instead, which Google reviews: [docs/gemini-connected-app.md](docs/gemini-connected-app.md).
+
 What it does and how to use it: [plugins/lantern-promos/README.md](plugins/lantern-promos/README.md).
 
 ## What is in this repo
@@ -27,6 +35,7 @@ What it does and how to use it: [plugins/lantern-promos/README.md](plugins/lante
 | `plugins/lantern-promos/` | The plugin: its manifest and icon, the connector, one skill and two commands |
 | `.claude-plugin/marketplace.json` | The marketplace that lists the plugin |
 | `plugin.json`, `mcp.json`, `skills/` | Copies of the plugin's manifest, connector and skills, which Perplexity reads when you import the repo's address. `npm run sync:root` makes them |
+| `gemini-extension.json` | The Gemini CLI extension manifest. Gemini CLI installs the repo's root and loads the skill from `skills/` |
 | `scripts/tools.mjs` | The server address and the tool names the plugin's wording may use |
 | `scripts/validate.mjs` | Checks the repo before a release |
 | `scripts/check-live.mjs` | Checks the live server still has the tools the plugin names |
@@ -42,6 +51,7 @@ npm run check:live   # the live server against scripts/tools.mjs
 npm run sync:root    # copy the plugin's manifest, connector and skills to the repo root, after changing any of them
 claude plugin validate .
 claude plugin validate ./plugins/lantern-promos
+gemini extensions validate .   # the Gemini CLI extension
 claude --plugin-dir ./plugins/lantern-promos   # try the plugin without installing it
 ```
 
