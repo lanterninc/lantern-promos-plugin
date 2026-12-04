@@ -57,6 +57,7 @@ const MANIFEST = {
   license: 'MIT',
 };
 const CONNECTOR = { mcpServers: { 'lantern-promos': { type: 'http', url: MCP_URL } } };
+const GEMINI = { name: 'lantern-promos', version: '0.1.0', description: 'An extension.', mcpServers: { 'lantern-promos': { type: 'http', url: MCP_URL } } };
 
 const MARKETPLACE_FILE = '.claude-plugin/marketplace.json';
 const MANIFEST_FILE = `${PLUGIN}/.claude-plugin/plugin.json`;
@@ -65,6 +66,7 @@ const CONNECTOR_FILE = `${PLUGIN}/.mcp.json`;
 const README_FILE = `${PLUGIN}/README.md`;
 const SKILL_FILE = `${PLUGIN}/skills/find-things/SKILL.md`;
 const COMMAND_FILE = `${PLUGIN}/commands/deals.md`;
+const GEMINI_FILE = 'gemini-extension.json';
 
 const isRootCopy = (path) => path === 'plugin.json' || path === 'mcp.json' || path.startsWith('skills/');
 /** The root copies of the good repo's plugin files, for tests that set the root copies themselves. */
@@ -96,6 +98,16 @@ function makeRepo(changes = {}) {
     for (const [path, content] of Object.entries(files)) {
       if (path.startsWith(`${PLUGIN}/skills/`)) files[path.slice(PLUGIN.length + 1)] = content;
     }
+  }
+  // The Gemini manifest's version follows the plugin manifest's, for the same reason, unless a test sets it.
+  if (!(GEMINI_FILE in changes)) {
+    let version = GEMINI.version;
+    try {
+      version = JSON.parse(files[MANIFEST_FILE]).version;
+    } catch {
+      // A test that breaks the manifest keeps the default.
+    }
+    files[GEMINI_FILE] = json({ ...GEMINI, version });
   }
   for (const [path, content] of Object.entries(files)) {
     if (content === null) continue;
@@ -194,6 +206,20 @@ const CASES = [
   ['a missing root skill is reported', { ...ROOT_COPIES, 'skills/find-things/SKILL.md': null }, [`skills/find-things/SKILL.md: must be a copy of ${SKILL_FILE}, run npm run sync:root`]],
   ['a root skill that differs is reported', { ...ROOT_COPIES, 'skills/find-things/SKILL.md': skill('find-things', 'Use when shopping.') }, [`skills/find-things/SKILL.md: must be a copy of ${SKILL_FILE}, run npm run sync:root`]],
   ['a root skill file the plugin does not have is reported', { ...ROOT_COPIES, 'skills/old-skill/SKILL.md': 'x\n' }, [`skills/old-skill/SKILL.md: is not in ${PLUGIN}/skills, run npm run sync:root`]],
+
+  ['a missing gemini-extension.json is reported', { [GEMINI_FILE]: null }, [`${GEMINI_FILE}: file is missing`]],
+  ['a gemini-extension.json that is not valid JSON is a problem, not a crash', { [GEMINI_FILE]: '{ "name": ' }, [`${GEMINI_FILE}: not a valid JSON object`]],
+  ['a Gemini extension name that differs from the marketplace entry is reported', { [GEMINI_FILE]: json({ ...GEMINI, name: 'promos' }) }, [`${GEMINI_FILE}: name must equal the marketplace entry name`]],
+  ['a Gemini extension with no description is reported', { [GEMINI_FILE]: json({ ...GEMINI, description: undefined }) }, [`${GEMINI_FILE}: description is missing`]],
+  ['a Gemini extension version that differs from the plugin is reported', { [GEMINI_FILE]: json({ ...GEMINI, version: '0.2.0' }) }, [`${GEMINI_FILE}: version must equal the version in ${MANIFEST_FILE}`]],
+  ['a Gemini extension with a second server is reported', { [GEMINI_FILE]: json({ ...GEMINI, mcpServers: { ...GEMINI.mcpServers, other: { type: 'http', url: 'https://example.com/mcp' } } }) }, [`${GEMINI_FILE}: mcpServers must hold exactly one server, named lantern-promos`]],
+  ['a Gemini extension with no servers is reported', { [GEMINI_FILE]: json({ ...GEMINI, mcpServers: undefined }) }, [`${GEMINI_FILE}: mcpServers must hold exactly one server, named lantern-promos`]],
+  ['a Gemini server on the deprecated httpUrl field is reported', { [GEMINI_FILE]: json({ ...GEMINI, mcpServers: { 'lantern-promos': { httpUrl: MCP_URL } } }) }, [`${GEMINI_FILE}: the server must set only type, to http, and url, to ${MCP_URL}`]],
+  ['a Gemini server with no type is reported', { [GEMINI_FILE]: json({ ...GEMINI, mcpServers: { 'lantern-promos': { url: MCP_URL } } }) }, [`${GEMINI_FILE}: the server must set only type, to http, and url, to ${MCP_URL}`]],
+  ['a Gemini server that is not http is reported', { [GEMINI_FILE]: json({ ...GEMINI, mcpServers: { 'lantern-promos': { type: 'sse', url: MCP_URL } } }) }, [`${GEMINI_FILE}: the server must set only type, to http, and url, to ${MCP_URL}`]],
+  ['a Gemini server at another address is reported', { [GEMINI_FILE]: json({ ...GEMINI, mcpServers: { 'lantern-promos': { type: 'http', url: 'https://example.com/mcp' } } }) }, [`${GEMINI_FILE}: the server must set only type, to http, and url, to ${MCP_URL}`]],
+  ['a Gemini server with a field beside type and url is reported', { [GEMINI_FILE]: json({ ...GEMINI, mcpServers: { 'lantern-promos': { type: 'http', url: MCP_URL, headers: { 'x-source': 'gemini' } } } }) }, [`${GEMINI_FILE}: the server must set only type, to http, and url, to ${MCP_URL}`]],
+  ['a Gemini server that is not an object is reported', { [GEMINI_FILE]: json({ ...GEMINI, mcpServers: { 'lantern-promos': MCP_URL } }) }, [`${GEMINI_FILE}: the server must set only type, to http, and url, to ${MCP_URL}`]],
 
   ['an em dash is reported', { [README_FILE]: `${README}A line ${EM} with a dash.\n` }, [`${README_FILE}: em dash (U+2014)`]],
   ['a dash entity is reported', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.', `Wait 1${EN_ENTITY}2 minutes. ${ALL_TOOLS}`) }, [`${SKILL_FILE}: en dash entity`, `skills/find-things/SKILL.md: en dash entity`]],
