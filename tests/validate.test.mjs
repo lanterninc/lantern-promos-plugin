@@ -58,6 +58,23 @@ const MANIFEST = {
 };
 const CONNECTOR = { mcpServers: { 'lantern-promos': { type: 'http', url: MCP_URL } } };
 const GEMINI = { name: 'lantern-promos', version: '0.1.0', description: 'An extension.', mcpServers: { 'lantern-promos': { type: 'http', url: MCP_URL } } };
+// 139 characters, inside Antigravity's recommended 120 to 160.
+const AG_DESCRIPTION = 'A plugin that finds things. '.repeat(5).trim();
+const ANTIGRAVITY = {
+  $schema: 'https://antigravity.google/schemas/v1/plugin.json',
+  name: 'lantern-promos',
+  displayName: 'Lantern Promos',
+  description: AG_DESCRIPTION,
+  version: '0.1.0',
+  logo: 'assets/logo.svg',
+  suggestedPrompts: ['Find a code.', 'Find a deal.'],
+  author: { name: 'Lantern', url: 'https://lantern.is' },
+  homepage: 'https://lanternpromos.com',
+  repository: 'https://github.com/lanterninc/lantern-promos-plugin',
+  license: 'MIT',
+};
+const AG_CONNECTOR = { mcpServers: { 'lantern-promos': { url: MCP_URL } } };
+const SQUARE_SVG = '<svg width="512" height="512" viewBox="-12 -12 148 148" xmlns="http://www.w3.org/2000/svg"></svg>\n';
 
 const MARKETPLACE_FILE = '.claude-plugin/marketplace.json';
 const MANIFEST_FILE = `${PLUGIN}/.claude-plugin/plugin.json`;
@@ -67,6 +84,9 @@ const README_FILE = `${PLUGIN}/README.md`;
 const SKILL_FILE = `${PLUGIN}/skills/find-things/SKILL.md`;
 const COMMAND_FILE = `${PLUGIN}/commands/deals.md`;
 const GEMINI_FILE = 'gemini-extension.json';
+const AG_FILE = '.antigravity-plugin/plugin.json';
+const AG_CONNECTOR_FILE = 'mcp_config.json';
+const LOGO_FILE = 'assets/logo.svg';
 
 const isRootCopy = (path) => path === 'plugin.json' || path === 'mcp.json' || path.startsWith('skills/');
 /** The root copies of the good repo's plugin files, for tests that set the root copies themselves. */
@@ -88,6 +108,8 @@ function makeRepo(changes = {}) {
     [README_FILE]: README,
     [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.'),
     [COMMAND_FILE]: command('Call `find_deals`.'),
+    [AG_CONNECTOR_FILE]: json(AG_CONNECTOR),
+    [LOGO_FILE]: SQUARE_SVG,
     ...changes,
   };
   // The root copies follow the plugin's files, so a test that breaks a plugin file breaks one rule, not two.
@@ -99,16 +121,15 @@ function makeRepo(changes = {}) {
       if (path.startsWith(`${PLUGIN}/skills/`)) files[path.slice(PLUGIN.length + 1)] = content;
     }
   }
-  // The Gemini manifest's version follows the plugin manifest's, for the same reason, unless a test sets it.
-  if (!(GEMINI_FILE in changes)) {
-    let version = GEMINI.version;
-    try {
-      version = JSON.parse(files[MANIFEST_FILE]).version;
-    } catch {
-      // A test that breaks the manifest keeps the default.
-    }
-    files[GEMINI_FILE] = json({ ...GEMINI, version });
+  // The Gemini and Antigravity manifests' versions follow the plugin manifest's, for the same reason, unless a test sets them.
+  let version = GEMINI.version;
+  try {
+    version = JSON.parse(files[MANIFEST_FILE]).version;
+  } catch {
+    // A test that breaks the manifest keeps the default.
   }
+  if (!(GEMINI_FILE in changes)) files[GEMINI_FILE] = json({ ...GEMINI, version });
+  if (!(AG_FILE in changes)) files[AG_FILE] = json({ ...ANTIGRAVITY, version });
   for (const [path, content] of Object.entries(files)) {
     if (content === null) continue;
     mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -220,6 +241,38 @@ const CASES = [
   ['a Gemini server at another address is reported', { [GEMINI_FILE]: json({ ...GEMINI, mcpServers: { 'lantern-promos': { type: 'http', url: 'https://example.com/mcp' } } }) }, [`${GEMINI_FILE}: the server must set only type, to http, and url, to ${MCP_URL}`]],
   ['a Gemini server with a field beside type and url is reported', { [GEMINI_FILE]: json({ ...GEMINI, mcpServers: { 'lantern-promos': { type: 'http', url: MCP_URL, headers: { 'x-source': 'gemini' } } } }) }, [`${GEMINI_FILE}: the server must set only type, to http, and url, to ${MCP_URL}`]],
   ['a Gemini server that is not an object is reported', { [GEMINI_FILE]: json({ ...GEMINI, mcpServers: { 'lantern-promos': MCP_URL } }) }, [`${GEMINI_FILE}: the server must set only type, to http, and url, to ${MCP_URL}`]],
+
+  ['a missing Antigravity manifest is reported', { [AG_FILE]: null }, [`${AG_FILE}: file is missing`]],
+  ['an Antigravity manifest that is not valid JSON is a problem, not a crash', { [AG_FILE]: '{ "name": ' }, [`${AG_FILE}: not a valid JSON object`]],
+  ['a field Antigravity does not accept is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, privacyPolicyUrl: 'https://lantern.is/shopper-privacy' }) }, [`${AG_FILE}: privacyPolicyUrl is not a field Antigravity accepts`]],
+  ['an Antigravity name that differs from the marketplace entry is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, name: 'promos' }) }, [`${AG_FILE}: name must equal the marketplace entry name`]],
+  ['an Antigravity manifest with no displayName is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, displayName: undefined }) }, [`${AG_FILE}: displayName is missing`]],
+  ['an Antigravity manifest with no description is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, description: undefined }) }, [`${AG_FILE}: description is missing`]],
+  ['an Antigravity description under 120 characters is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, description: 'x'.repeat(119) }) }, [`${AG_FILE}: description must be 120 to 160 characters, found 119`]],
+  ['an Antigravity description over 160 characters is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, description: 'x'.repeat(161) }) }, [`${AG_FILE}: description must be 120 to 160 characters, found 161`]],
+  ['an Antigravity description of exactly 120 characters passes', { [AG_FILE]: json({ ...ANTIGRAVITY, description: 'x'.repeat(120) }) }, []],
+  ['an Antigravity description of exactly 160 characters passes', { [AG_FILE]: json({ ...ANTIGRAVITY, description: 'x'.repeat(160) }) }, []],
+  ['an Antigravity version that differs from the plugin is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, version: '0.2.0' }) }, [`${AG_FILE}: version must equal the version in ${MANIFEST_FILE}`]],
+  ['an Antigravity manifest with no author name is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, author: { url: 'https://lantern.is' } }) }, [`${AG_FILE}: author.name is missing`]],
+  ['an Antigravity author address that is not https is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, author: { name: 'Lantern', url: 'http://lantern.is' } }) }, [`${AG_FILE}: author.url must be an https address`]],
+  ['an Antigravity homepage that is not https is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, homepage: undefined }) }, [`${AG_FILE}: homepage must be an https address`]],
+  ['an Antigravity repository that is not https is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, repository: 'git@github.com:lanterninc/lantern-promos-plugin.git' }) }, [`${AG_FILE}: repository must be an https address`]],
+  ['more than 3 suggested prompts are reported', { [AG_FILE]: json({ ...ANTIGRAVITY, suggestedPrompts: ['a', 'b', 'c', 'd'] }) }, [`${AG_FILE}: suggestedPrompts must hold 1 to 3 prompts`]],
+  ['no suggested prompts is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, suggestedPrompts: [] }) }, [`${AG_FILE}: suggestedPrompts must hold 1 to 3 prompts`]],
+  ['a blank suggested prompt is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, suggestedPrompts: ['Find a code.', ' '] }) }, [`${AG_FILE}: suggestedPrompts must hold 1 to 3 prompts`]],
+  ['an Antigravity manifest with no logo is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, logo: undefined }) }, [`${AG_FILE}: logo is missing`]],
+  ['a logo file that does not exist is reported', { [LOGO_FILE]: null }, [`${AG_FILE}: logo assets/logo.svg is not a file in the repo`]],
+  ['a logo outside the repo is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, logo: '../logo.svg' }) }, [`${AG_FILE}: logo ../logo.svg is not a file in the repo`]],
+  ['a logo of a type Antigravity does not take is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, logo: 'assets/logo.gif' }), 'assets/logo.gif': 'GIF89a\n' }, [`${AG_FILE}: logo must be one of svg, png, jpg, jpeg, webp`]],
+  ['an SVG logo that is not square is reported', { [LOGO_FILE]: '<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"></svg>\n' }, [`${AG_FILE}: logo must have a square viewBox`]],
+  ['an SVG logo with no viewBox is reported', { [LOGO_FILE]: '<svg width="128" height="128" xmlns="http://www.w3.org/2000/svg"></svg>\n' }, [`${AG_FILE}: logo must have a square viewBox`]],
+  ['a PNG logo of 128 pixels passes', { [AG_FILE]: json({ ...ANTIGRAVITY, logo: 'assets/logo.png' }), 'assets/logo.png': pngHeader(128, 128) }, []],
+  ['a PNG logo under 128 pixels is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, logo: 'assets/logo.png' }), 'assets/logo.png': pngHeader(64, 64) }, [`${AG_FILE}: logo must be at least 128 pixels wide, found 64`]],
+  ['a PNG logo that is not square is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, logo: 'assets/logo.png' }), 'assets/logo.png': pngHeader(256, 128) }, [`${AG_FILE}: logo must be square, found 256 by 128`]],
+  ['a missing mcp_config.json is reported', { [AG_CONNECTOR_FILE]: null }, [`${AG_CONNECTOR_FILE}: file is missing`]],
+  ['an Antigravity connector under another name is reported', { [AG_CONNECTOR_FILE]: json({ mcpServers: { promos: { url: MCP_URL } } }) }, [`${AG_CONNECTOR_FILE}: mcpServers must hold exactly one server, named lantern-promos`]],
+  ['an Antigravity connector at another address is reported', { [AG_CONNECTOR_FILE]: json({ mcpServers: { 'lantern-promos': { url: 'https://example.com/mcp' } } }) }, [`${AG_CONNECTOR_FILE}: the server must set only url, to ${MCP_URL}`]],
+  ['an Antigravity connector with a field beside url is reported', { [AG_CONNECTOR_FILE]: json({ mcpServers: { 'lantern-promos': { url: MCP_URL, oauth: { clientId: 'x' } } } }) }, [`${AG_CONNECTOR_FILE}: the server must set only url, to ${MCP_URL}`]],
 
   ['an em dash is reported', { [README_FILE]: `${README}A line ${EM} with a dash.\n` }, [`${README_FILE}: em dash (U+2014)`]],
   ['a dash entity is reported', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.', `Wait 1${EN_ENTITY}2 minutes. ${ALL_TOOLS}`) }, [`${SKILL_FILE}: en dash entity`, `skills/find-things/SKILL.md: en dash entity`]],
