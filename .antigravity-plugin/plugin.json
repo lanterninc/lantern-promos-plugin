@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "lantern-promos",
+  "displayName": "Lantern Promos",
+  "description": "Finds discount codes and sale prices while you shop, with codes tested on real carts and a link that opens the store with the code applied.",
+  "version": "0.1.0",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Is there a discount code for allbirds.com?",
+    "Find running shoes on sale under $100",
+    "Check for a code before I check out at uniqlo.com"
+  ],
+  "author": { "name": "Lantern", "url": "https://lantern.is" },
+  "homepage": "https://lanternpromos.com",
+  "repository": "https://github.com/lanterninc/lantern-promos-plugin",
+  "license": "MIT",
+  "keywords": ["shopping", "coupons", "discount-codes", "promo-codes", "deals", "sales"]
+}

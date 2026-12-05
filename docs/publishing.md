@@ -73,6 +73,36 @@ gemini extensions install https://github.com/lanterninc/lantern-promos-plugin
 - **Updates.** Gemini CLI updates a git install from the newest commit on the branch it was installed from. If the repo ever publishes GitHub releases, each release tag must match `version`.
 - **Who can use it.** On June 18, 2026, Google moved unpaid and Google One users from Gemini CLI to Antigravity CLI, which has its own plugin format. So the extension reaches only the people who still have Gemini CLI.
 
+## Antigravity
+
+Antigravity, Google's agent app and CLI, also installs the repo's root as the plugin. It reads these files there:
+
+| File | What it holds |
+| --- | --- |
+| `.antigravity-plugin/plugin.json` | The manifest. Antigravity reads it ahead of the root `plugin.json`, which is Perplexity's copy of the Claude Code manifest |
+| `.antigravity-plugin/README.md` | The page the Marketplace shows before someone installs |
+| `mcp_config.json` | The connector. Antigravity ignores `.mcp.json` and `mcp.json` |
+| `assets/logo.svg` | The logo: the Lantern Promos icon from lanternpromos.com with a transparent margin, as Antigravity asks |
+| `skills/` | The skill, the same root copy Perplexity and Gemini CLI read. Antigravity runs a skill as a slash command, `/find-codes-and-deals` |
+
+```bash
+agy plugin install https://github.com/lanterninc/lantern-promos-plugin
+```
+
+`npm run validate` checks what the Marketplace needs: only the fields Antigravity's schema allows, the plugin's name and version, a description of 120 to 160 characters, 1 to 3 suggested prompts, an author, https addresses, a square logo in the repo, and a connector with only the one fixed `url`. Bump the manifest's `version` with the plugin's.
+
+To check it with Antigravity itself, install the CLI from [antigravity.google](https://antigravity.google/docs/getting-started?tab=cli) and run `agy plugin validate .`. Antigravity CLI 1.5.24 passes it with two warnings, both about Perplexity's root copies: `mcp.json` is never loaded, and `plugin.json` is ignored because `.antigravity-plugin/plugin.json` takes precedence. Google's guide says warnings like these do not block installing or the Marketplace, and recommends running without `--strict` in a repo shared with other tools.
+
+### The Marketplace
+
+Partner plugins are listed under `antigravity-plugins-partners`. To be listed, submit the [Antigravity Plugin Interest Form](https://forms.gle/2EX5RFYPoJe1UgxR9), signed in with a Google account. It asks for an email address first and continues over more pages. Google follows up with questions. Once listed, people install it with:
+
+```bash
+agy plugin install lantern-promos@antigravity-plugins-partners
+```
+
+Then add that line, and the link `antigravity://plugin/lantern-promos?marketplace=antigravity-plugins-partners`, to `.antigravity-plugin/README.md` and this repo's README.
+
 ## When the server changes
 
 `scripts/tools.mjs` pins the server address and the tool names the skill and commands may use. When the Lantern Promos server adds, renames or removes a tool, update that list and the wording together.

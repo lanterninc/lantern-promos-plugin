@@ -35,3 +35,12 @@ Install the extension from a checkout with `gemini extensions install .`, or fro
 The extension has no commands, so skip steps 3 and 4 there.
 
 For the Gemini app, see the testing steps in [gemini-connected-app.md](gemini-connected-app.md#testing).
+
+## Antigravity
+
+Install the plugin from a checkout with `agy plugin install .`, or from the repo with `agy plugin install https://github.com/lanterninc/lantern-promos-plugin`. If it is already installed, run `agy plugin uninstall lantern-promos` first. Run `agy plugin list --json`: it lists `lantern-promos` with the `lantern-promos` server and the `find-codes-and-deals` skill. Then start a session with `agy`, which asks you to sign in with Google the first time:
+
+1. Run steps 1 and 2 above. Antigravity's answer should do the same as Claude's. Antigravity asks before each tool call, so allow it. It names the server `lantern-promos_lantern-promos`.
+2. Run `/find-codes-and-deals allbirds.com`. Antigravity checks Lantern Promos for codes at that store.
+
+To run these without the prompts, with `agy -p`, allow the search tools for that run only: `--settings '{"permissions":{"allow":["mcp(lantern-promos_lantern-promos/find_store_coupons)","mcp(lantern-promos_lantern-promos/find_deals)","mcp(lantern-promos_lantern-promos/get_apply_link)"]}}'`. Without it, `agy -p` denies the tool call and only says it is checking.

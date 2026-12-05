@@ -2,7 +2,8 @@
 // Checks the repo before a release or a directory submission: the marketplace, the plugin manifest, the connector,
 // the icon, the listing README, skill and command frontmatter, the tool names the wording uses, Perplexity's limits
 // for a plugin package, the root copies Perplexity imports from the repo's own address, the Gemini CLI extension
-// manifest at the root, and no em or en dashes (or the HTML entities that render as them) in any text file.
+// manifest at the root, the Antigravity plugin, and no em or en dashes (or the HTML entities that render as them) in
+// any text file.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,6 +34,17 @@ const PERPLEXITY_MAX_DESCRIPTION = 1024;
 const PERPLEXITY_MAX_SKILLS = 32;
 const PERPLEXITY_MAX_FILES = 1000;
 const PERPLEXITY_MAX_BYTES = 20 * 1000 * 1000;
+// Antigravity's plugin schema and its Marketplace's rules: the fields the schema allows, the description length it
+// recommends, how many prompts it shows, and the logo's types and smallest size.
+const ANTIGRAVITY_FIELDS = new Set([
+  '$schema', 'name', 'displayName', 'description', 'version', 'disabled', 'logo', 'suggestedPrompts', 'skills',
+  'author', 'homepage', 'repository', 'license', 'keywords', 'extensions',
+]);
+const ANTIGRAVITY_DESCRIPTION_MIN = 120;
+const ANTIGRAVITY_DESCRIPTION_MAX = 160;
+const ANTIGRAVITY_MAX_PROMPTS = 3;
+const ANTIGRAVITY_LOGO_MIN = 128;
+const LOGO_TYPES = ['svg', 'png', 'jpg', 'jpeg', 'webp'];
 // A tool name in backticks: lower case words joined by underscores, with or without a connector prefix that ends in "__".
 const TOOL_MENTION = /`(?:[A-Za-z0-9_-]+__)?([a-z]+(?:_[a-z]+)+)`/g;
 
@@ -64,6 +76,27 @@ function walk(dir, out = []) {
 function readText(path) {
   const buffer = readFileSync(path);
   return buffer.includes(0) ? null : buffer.toString('utf8');
+}
+
+/** A PNG's width and height from its IHDR chunk, or null when the bytes are not a PNG. */
+function pngSize(bytes) {
+  if (bytes.length < 24 || !bytes.subarray(0, 8).equals(PNG_SIGNATURE) || bytes.toString('latin1', 12, 16) !== 'IHDR') return null;
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+/**
+ * Reports another app's manifest whose version differs from the plugin's, so one bump updates every app. Skipped when
+ * the plugin's manifest cannot be read, which checkManifest reports.
+ */
+function checkVersionFollows(rootDir, plugin, manifest, problem) {
+  const source = join(plugin.dir, '.claude-plugin/plugin.json');
+  let version;
+  try {
+    version = JSON.parse(readFileSync(source, 'utf8'))?.version;
+  } catch {
+    return;
+  }
+  if (manifest.version !== version) problem(`version must equal the version in ${rel(rootDir, source)}`);
 }
 
 /** A JSON object read from a file, or null after reporting why it could not be read. */
@@ -236,15 +269,7 @@ function checkGemini(rootDir, plugin, problems) {
   const problem = (message) => problems.push({ file, line: 1, message });
   if (extension.name !== plugin.name) problem('name must equal the marketplace entry name');
   if (!isText(extension.description)) problem('description is missing');
-  // checkManifest reports a manifest it cannot read, so the version is compared only when there is one to compare with.
-  const manifestPath = join(plugin.dir, '.claude-plugin/plugin.json');
-  let manifest = null;
-  try {
-    manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  } catch {
-    // Already reported.
-  }
-  if (manifest && extension.version !== manifest.version) problem(`version must equal the version in ${rel(rootDir, manifestPath)}`);
+  checkVersionFollows(rootDir, plugin, extension, problem);
   const servers = extension.mcpServers !== null && typeof extension.mcpServers === 'object' ? extension.mcpServers : {};
   const keys = Object.keys(servers);
   if (keys.length !== 1 || keys[0] !== MCP_SERVER_KEY) {
@@ -260,6 +285,81 @@ function checkGemini(rootDir, plugin, problems) {
   }
 }
 
+/**
+ * Checks the Antigravity plugin. Antigravity also installs the repo's root, and reads .antigravity-plugin/plugin.json
+ * ahead of the root plugin.json, which is Perplexity's copy of the Claude Code manifest. It takes the connector from
+ * mcp_config.json and the skill from the root copy in skills/. Its Marketplace needs every field checked here.
+ */
+function checkAntigravity(rootDir, plugin, problems) {
+  const file = '.antigravity-plugin/plugin.json';
+  const manifest = readJson(rootDir, file, problems);
+  if (manifest) {
+    const problem = (message) => problems.push({ file, line: 1, message });
+    // Antigravity's schema allows no other fields.
+    for (const key of Object.keys(manifest)) {
+      if (!ANTIGRAVITY_FIELDS.has(key)) problem(`${key} is not a field Antigravity accepts`);
+    }
+    if (manifest.name !== plugin.name) problem('name must equal the marketplace entry name');
+    if (!isText(manifest.displayName)) problem('displayName is missing');
+    if (!isText(manifest.description)) problem('description is missing');
+    else if (manifest.description.length < ANTIGRAVITY_DESCRIPTION_MIN || manifest.description.length > ANTIGRAVITY_DESCRIPTION_MAX) {
+      problem(`description must be ${ANTIGRAVITY_DESCRIPTION_MIN} to ${ANTIGRAVITY_DESCRIPTION_MAX} characters, found ${manifest.description.length}`);
+    }
+    checkVersionFollows(rootDir, plugin, manifest, problem);
+    if (!isText(manifest.author?.name)) problem('author.name is missing');
+    for (const [key, value] of [['author.url', manifest.author?.url], ['homepage', manifest.homepage], ['repository', manifest.repository]]) {
+      if (!isHttps(value)) problem(`${key} must be an https address`);
+    }
+    const prompts = manifest.suggestedPrompts;
+    if (!Array.isArray(prompts) || prompts.length === 0 || prompts.length > ANTIGRAVITY_MAX_PROMPTS || !prompts.every(isText)) {
+      problem(`suggestedPrompts must hold 1 to ${ANTIGRAVITY_MAX_PROMPTS} prompts`);
+    }
+    checkLogo(rootDir, manifest.logo, problem);
+  }
+
+  const configFile = 'mcp_config.json';
+  const config = readJson(rootDir, configFile, problems);
+  if (!config) return;
+  const problem = (message) => problems.push({ file: configFile, line: 1, message });
+  const servers = config.mcpServers !== null && typeof config.mcpServers === 'object' ? config.mcpServers : {};
+  const keys = Object.keys(servers);
+  if (keys.length !== 1 || keys[0] !== MCP_SERVER_KEY) {
+    problem(`mcpServers must hold exactly one server, named ${MCP_SERVER_KEY}`);
+    return;
+  }
+  // Antigravity reads url as a remote HTTPS server. Only that field, so the plugin has no headers, variables or sign-in of its own.
+  const server = servers[MCP_SERVER_KEY];
+  const fields = server !== null && typeof server === 'object' ? Object.keys(server).join(',') : '';
+  if (fields !== 'url' || server.url !== MCP_URL) problem(`the server must set only url, to ${MCP_URL}`);
+}
+
+/** Checks the Antigravity logo: a square SVG, PNG, JPEG or WebP in the repo, at least 128 pixels wide when it is a PNG. */
+function checkLogo(rootDir, logo, problem) {
+  if (!isText(logo)) {
+    problem('logo is missing');
+    return;
+  }
+  const path = join(rootDir, logo);
+  if (rel(rootDir, path).startsWith('..') || !existsSync(path) || !statSync(path).isFile()) {
+    problem(`logo ${logo} is not a file in the repo`);
+    return;
+  }
+  const type = logo.slice(logo.lastIndexOf('.') + 1).toLowerCase();
+  if (!LOGO_TYPES.includes(type)) {
+    problem(`logo must be one of ${LOGO_TYPES.join(', ')}`);
+    return;
+  }
+  if (type === 'svg') {
+    const box = /<svg\b[^>]*\bviewBox="([^"]+)"/.exec(readFileSync(path, 'utf8'))?.[1].trim().split(/[\s,]+/).map(Number);
+    if (!box || box.length !== 4 || box[2] <= 0 || box[2] !== box[3]) problem('logo must have a square viewBox');
+  } else if (type === 'png') {
+    const size = pngSize(readFileSync(path));
+    if (!size) problem('logo is not a PNG');
+    else if (size.width !== size.height) problem(`logo must be square, found ${size.width} by ${size.height}`);
+    else if (size.width < ANTIGRAVITY_LOGO_MIN) problem(`logo must be at least ${ANTIGRAVITY_LOGO_MIN} pixels wide, found ${size.width}`);
+  }
+}
+
 function checkIcon(rootDir, plugin, problems) {
   const path = join(plugin.dir, '.claude-plugin/icon.png');
   const file = rel(rootDir, path);
@@ -269,12 +369,12 @@ function checkIcon(rootDir, plugin, problems) {
     return;
   }
   const bytes = readFileSync(path);
-  if (bytes.length < 24 || !bytes.subarray(0, 8).equals(PNG_SIGNATURE) || bytes.toString('latin1', 12, 16) !== 'IHDR') {
+  const size = pngSize(bytes);
+  if (!size) {
     problem('not a PNG');
     return;
   }
-  const width = bytes.readUInt32BE(16);
-  const height = bytes.readUInt32BE(20);
+  const { width, height } = size;
   if (width !== height) problem(`must be square, found ${width} by ${height}`);
   else if (width < ICON_MIN || width > ICON_MAX) problem(`must be ${ICON_MIN} to ${ICON_MAX} pixels wide, found ${width}`);
   if (bytes.length >= ICON_MAX_BYTES) problem('must be under 2 MB');
@@ -395,6 +495,7 @@ export function validate(rootDir) {
   if (plugins.length > 0) {
     checkRootCopies(rootDir, plugins[0], problems);
     checkGemini(rootDir, plugins[0], problems);
+    checkAntigravity(rootDir, plugins[0], problems);
   }
   checkDashes(rootDir, problems);
   return problems;
