@@ -6,7 +6,7 @@ Google's guides: [prerequisites](https://developers.google.com/connected-apps/gp
 
 ## Before you start
 
-1. Apply for the preview at https://connected.google.com/console/help/?apply. Google is letting developers in in phases.
+1. Apply for the preview at https://connected.google.com/console/help/?apply. If you administer a Play Developer account, the form sends you to apply in Play Console. Otherwise it puts the app on a waitlist, and Google writes only if it picks the app. Lantern joined the waitlist on December 5, 2026, in the Shopping & retail category.
 2. In [Google Connected Console](https://connected.google.com/console), an account owner or administrator accepts the Connected Apps Terms of Service. Then anyone who builds the app needs the **Create and manage Connected Apps** permission, set under **Users and permissions**.
 3. Get the server ready, below.
 
@@ -108,7 +108,7 @@ These are the terms and privacy notice the plugin's manifest and the server's al
 
 ## Setting it up in the console
 
-1. **Create app**, name it `Lantern Promos`, and pick the category. The category cannot be changed later, and each one comes with capabilities Google expects. Google's published list has no shopping category yet, so if the console offers none that fits, ask Google before creating the app.
+1. **Create app**, name it `Lantern Promos`, and pick the **Shopping & retail** category, as in the preview application. The category cannot be changed later, and each one comes with capabilities Google expects.
 2. Choose **MCP server** as the connection type. It cannot be changed later either.
 3. **MCP and tools setup**: enter `https://mcp.lanternpromos.com/mcp`, select **Download token**, serve the file as "The server" describes, then select **Verify domain**.
 4. Under **Does your server require authorization?**, select **No**.
