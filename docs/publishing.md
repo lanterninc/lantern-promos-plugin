@@ -69,7 +69,7 @@ gemini extensions install https://github.com/lanterninc/lantern-promos-plugin
 
 `npm run validate` checks that `gemini-extension.json` keeps the plugin's name and version and declares the connector the way `.mcp.json` does: `"type": "http"` and the one fixed address. Gemini CLI 0.72 warns that its older `httpUrl` field is deprecated. Bump the extension's `version` with the plugin's. CI also runs `gemini extensions validate .` with a pinned Gemini CLI.
 
-- **The gallery.** [geminicli.com/extensions](https://geminicli.com/extensions/browse/) lists public repos that carry the `gemini-cli-extension` topic and pass Google's validation. There is no submission step. Google crawls tagged repos daily, so a new listing can take a day or two.
+- **The gallery.** [geminicli.com/extensions](https://geminicli.com/extensions/browse/) lists public repos that carry the `gemini-cli-extension` topic and pass Google's validation. There is no submission step. Google crawls tagged repos daily, so a new listing can take a day or two. The gallery has listed this extension as `@lanterninc/lantern-promos` since December 5, 2026.
 - **Updates.** Gemini CLI updates a git install from the newest commit on the branch it was installed from. If the repo ever publishes GitHub releases, each release tag must match `version`.
 - **Who can use it.** On June 18, 2026, Google moved unpaid and Google One users from Gemini CLI to Antigravity CLI, which has its own plugin format. So the extension reaches only the people who still have Gemini CLI.
 
@@ -95,7 +95,7 @@ To check it with Antigravity itself, install the CLI from [antigravity.google](h
 
 ### The Marketplace
 
-Partner plugins are listed under `antigravity-plugins-partners`. To be listed, submit the [Antigravity Plugin Interest Form](https://forms.gle/2EX5RFYPoJe1UgxR9), signed in with a Google account. It asks for an email address first and continues over more pages. Google follows up with questions. Once listed, people install it with:
+Partner plugins are listed under `antigravity-plugins-partners`. To be listed, submit the [Antigravity Plugin Interest Form](https://forms.gle/2EX5RFYPoJe1UgxR9), signed in with a Google account. It asks for an email address first and continues over more pages. Google follows up with questions. Lantern submitted it on December 5, 2026. Once listed, people install it with:
 
 ```bash
 agy plugin install lantern-promos@antigravity-plugins-partners
