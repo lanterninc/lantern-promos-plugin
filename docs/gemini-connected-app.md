@@ -6,7 +6,7 @@ Google's guides: [prerequisites](https://developers.google.com/connected-apps/gp
 
 ## Before you start
 
-1. Apply for the preview at https://connected.google.com/console/help/?apply. If you administer a Play Developer account, the form sends you to apply in Play Console. Otherwise it puts the app on a waitlist, and Google writes only if it picks the app. Lantern joined the waitlist on December 5, 2026, in the Shopping & retail category.
+1. Apply for the preview at https://connected.google.com/console/help/?apply. If you administer a Play Developer account, the form sends you to apply in Play Console. Otherwise it puts the app on a waitlist, and Google writes only if it picks the app. Lantern joined the waitlist on December 5, 2026, in the Shopping & retail category. It also opened a Play Developer account on December 7, 2026. The same day, a Play Console notification said the preview can't take the app yet and kept it on the waitlist. Connected Console lists the account but shows "Page not found" when you open it.
 2. In [Google Connected Console](https://connected.google.com/console), an account owner or administrator accepts the Connected Apps Terms of Service. Then anyone who builds the app needs the **Create and manage Connected Apps** permission, set under **Users and permissions**.
 3. Get the server ready, below.
 
