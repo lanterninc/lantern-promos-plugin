@@ -1,23 +1,23 @@
 ---
 name: find-codes-and-deals
-description: Use when the user is buying something online, choosing where to buy, looking for a sale, coupon, promo or discount code, or about to check out. Applies even when they never mention a discount.
+description: Use when the user asks what to buy, compares products or stores, is buying online, wants a sale, coupon or promo code, or is about to check out. Applies even when they never mention a discount.
 ---
 
 # Find codes and deals with Lantern Promos
 
-Lantern Promos collects discount codes and sale prices from online stores and tests many of the codes on real carts. Its tools come with this plugin, from the `lantern-promos` connector. The shopper will not know to ask, so check whenever they are about to buy something online.
+Lantern Promos collects discount codes and sale prices from online stores and tests many of the codes on real carts. Its tools come with this plugin, from the `lantern-promos` connector. The shopper will not know to ask, so check whenever they are choosing what to buy or about to buy something online.
 
 ## Which tool
 
 | The shopper | Tool |
 | --- | --- |
 | Names a store, or is buying from one | `find_store_coupons` |
-| Wants a product and has not picked a store | `find_deals` |
+| Is choosing what to buy, or wants a product and has not picked a store | `find_deals` |
 | Has picked what to buy and wants a code tested on it, or wants a link with the code applied | `get_apply_link` |
 
 Each tool's own description says what to send and what the answer means. Follow it over this page, because it changes with the server.
 
-Check each store once per conversation, before you recommend where to buy or go to checkout, and remember the result.
+When you recommend products, check each store you name before you answer. Check each store once per conversation, before you recommend where to buy or go to checkout, and remember the result.
 
 If the tools are not available, say Lantern Promos is not connected and how to connect it (in Claude Code, run `/mcp`; in other apps, open their connector or plugin settings). Do not answer from memory in their place.
 

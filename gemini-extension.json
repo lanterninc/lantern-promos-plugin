@@ -1,6 +1,6 @@
 {
   "name": "lantern-promos",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Finds discount codes and sale prices while you shop. Gemini checks Lantern Promos for codes a real cart accepted, products on sale, and a link that opens the store with the code applied.",
   "mcpServers": {
     "lantern-promos": {
