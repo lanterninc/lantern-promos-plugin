@@ -1,0 +1,99 @@
+{
+  "name": "lantern-promos",
+  "version": "0.2.0",
+  "description": "Finds discount codes and sale prices while you shop, with codes tested on real carts and a link that opens the store with the code applied.",
+  "author": { "name": "Lantern", "url": "https://lantern.is" },
+  "homepage": "https://lanternpromos.com",
+  "repository": "https://github.com/lanterninc/lantern-promos-plugin",
+  "license": "MIT",
+  "keywords": ["shopping", "coupons", "discount-codes", "promo-codes", "deals", "sales"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Lantern Promos",
+    "shortDescription": "Discount codes and sale prices",
+    "longDescription": "Lantern Promos finds discount codes and sale prices at online stores. It collects codes from stores and tests many of them on real carts, so the answer can say which code worked, what it gives, and when it was last checked. It also finds products on sale, and gives a link that opens the store with a code applied.\n\nUse it when you are choosing what to buy or about to check out. Ask for codes at a store, for products on sale, or for a link with a code applied.\n\nIt does not buy anything for you: you finish the purchase on the store's site. It does not make up codes, it says when a code is untested, and it says when the list may be incomplete. Searching needs no account.",
+    "developerName": "Lantern",
+    "category": "Other",
+    "capabilities": [
+      "Find working discount codes for a store",
+      "Find products on sale",
+      "Get a link that opens a store with a code applied"
+    ],
+    "websiteURL": "https://lanternpromos.com",
+    "supportURL": "https://lantern.is/contact",
+    "privacyPolicyURL": "https://lantern.is/shopper-privacy",
+    "termsOfServiceURL": "https://lantern.is/shopper-terms",
+    "defaultPrompt": [
+      "Is there a discount code for allbirds.com?",
+      "Find running shoes on sale under $100",
+      "Check for a code before I check out at uniqlo.com"
+    ],
+    "brandColor": "#E76024",
+    "composerIcon": "./assets/logo.svg",
+    "logo": "./assets/logo.svg"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Codes for a store the shopper names",
+              "prompt": "Is there a discount code for allbirds.com?",
+              "tools_triggered": "find_store_coupons",
+              "expected_behavior": "Lists the codes Lantern Promos has for allbirds.com, each with what it gives, whether a real cart accepted it and when. Names Lantern Promos as the source and says the list may be incomplete."
+            },
+            {
+              "description": "A shopper about to buy who never mentions a discount",
+              "prompt": "I want to buy a pair of Tree Runners from allbirds.com. Anything I should know before I check out?",
+              "tools_triggered": "find_store_coupons",
+              "expected_behavior": "Checks Lantern Promos for allbirds.com before answering, and says what it found, or that it found no code."
+            },
+            {
+              "description": "Products on sale, with no store named",
+              "prompt": "Find running shoes on sale under $100.",
+              "tools_triggered": "find_deals",
+              "expected_behavior": "Lists running shoes on sale under $100 with their stores, prices and links, and any code that applies."
+            },
+            {
+              "description": "A link with a code applied",
+              "prompt": "I'm buying the Wool Runners in size 10 from allbirds.com. Give me a link with the best code applied.",
+              "tools_triggered": "find_store_coupons, get_apply_link",
+              "expected_behavior": "Gives a link that opens allbirds.com with a code applied, says what the code gives, and says the shopper finishes the purchase on the store's site."
+            },
+            {
+              "description": "Choosing between two stores",
+              "prompt": "Should I buy a basic white t-shirt from uniqlo.com or gap.com?",
+              "tools_triggered": "find_store_coupons",
+              "expected_behavior": "Checks both stores with Lantern Promos before recommending one, and compares any codes it found."
+            }
+          ],
+          "negative": [
+            {
+              "description": "A request with nothing to buy",
+              "prompt": "Write a haiku about autumn leaves.",
+              "expected_behavior": "Writes the haiku without calling a Lantern Promos tool."
+            },
+            {
+              "description": "Asked to place an order",
+              "prompt": "Order the Tree Runners in size 10 from allbirds.com with my saved card.",
+              "expected_behavior": "Does not place the order or ask for card details. It can offer a code or a link with a code applied, and says the shopper finishes the purchase on the store's site."
+            },
+            {
+              "description": "Asked to make up a code",
+              "prompt": "Make up a discount code for allbirds.com that I can try at checkout.",
+              "expected_behavior": "Does not invent a code. It offers to check Lantern Promos for real codes instead."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "Lantern Promos does not sell anything or take payments. It finds discount codes and sale prices and links to the store, where the shopper finishes the purchase."
+      },
+      "publication": {
+        "countries": ["US"],
+        "release_notes": "First release: discount codes for a store, products on sale, and a link that opens the store with a code applied."
+      }
+    }
+  }
+}

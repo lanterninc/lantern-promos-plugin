@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "lantern-promos": {
+      "type": "http",
+      "url": "https://mcp.lanternpromos.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": { "type": "none" }
+        }
+      }
+    }
+  }
+}

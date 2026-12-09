@@ -76,6 +76,44 @@ const ANTIGRAVITY = {
 };
 const AG_CONNECTOR = { mcpServers: { 'lantern-promos': { url: MCP_URL } } };
 const SQUARE_SVG = '<svg width="512" height="512" viewBox="-12 -12 148 148" xmlns="http://www.w3.org/2000/svg"></svg>\n';
+const positiveCase = (tools = 'find_deals') => ({ description: 'Finds deals', prompt: 'Find a deal.', tools_triggered: tools, expected_behavior: 'Lists deals.' });
+const NEGATIVE_CASE = { description: 'Not shopping', prompt: 'Write a poem.' };
+const REVIEW = { test_cases: { positive: Array.from({ length: 5 }, () => positiveCase()), negative: Array.from({ length: 3 }, () => NEGATIVE_CASE) } };
+const OPENAI = {
+  name: 'lantern-promos',
+  version: '0.1.0',
+  description: 'A plugin.',
+  author: { name: 'Lantern', url: 'https://lantern.is' },
+  homepage: 'https://lanternpromos.com',
+  skills: './skills/',
+  mcpServers: './.mcp.json',
+  interface: {
+    displayName: 'Lantern Promos',
+    shortDescription: 'Codes and deals',
+    longDescription: 'Finds codes and deals.',
+    developerName: 'Lantern',
+    category: 'Other',
+    capabilities: ['Find codes'],
+    websiteURL: 'https://lanternpromos.com',
+    supportURL: 'https://lantern.is/contact',
+    privacyPolicyURL: 'https://lantern.is/shopper-privacy',
+    termsOfServiceURL: 'https://lantern.is/shopper-terms',
+    defaultPrompt: ['Find a code.'],
+    brandColor: '#E76024',
+    composerIcon: './assets/logo.svg',
+    logo: './assets/logo.svg',
+  },
+  extensions: { 'com.openai': { review: REVIEW } },
+};
+/** The OpenAI manifest with some listing fields changed, and optionally some top-level ones. */
+const openai = (listing = {}, rest = {}) => json({ ...OPENAI, ...rest, interface: { ...OPENAI.interface, ...listing } });
+/** The OpenAI manifest with other review cases. */
+const openaiReview = (testCases) => openai({}, { extensions: { 'com.openai': { review: { test_cases: { ...REVIEW.test_cases, ...testCases } } } } });
+const OPENAI_CONNECTOR = { mcpServers: { 'lantern-promos': { type: 'http', url: MCP_URL, extensions: { 'com.openai': { auth: { type: 'none' } } } } } };
+const openaiServer = (server) => json({ mcpServers: { 'lantern-promos': server } });
+const OPENAI_ENTRY = { name: 'lantern-promos', source: { source: 'local', path: './' }, policy: { installation: 'AVAILABLE', authentication: 'ON_USE' }, category: 'Other' };
+const OPENAI_MARKETPLACE = { name: 'lantern-promos', plugins: [OPENAI_ENTRY] };
+const openaiEntry = (changes) => json({ ...OPENAI_MARKETPLACE, plugins: [{ ...OPENAI_ENTRY, ...changes }] });
 
 const MARKETPLACE_FILE = '.claude-plugin/marketplace.json';
 const MANIFEST_FILE = `${PLUGIN}/.claude-plugin/plugin.json`;
@@ -88,6 +126,10 @@ const GEMINI_FILE = 'gemini-extension.json';
 const AG_FILE = '.antigravity-plugin/plugin.json';
 const AG_CONNECTOR_FILE = 'mcp_config.json';
 const LOGO_FILE = 'assets/logo.svg';
+const OPENAI_FILE = '.codex-plugin/plugin.json';
+const OPENAI_CONNECTOR_FILE = '.mcp.json';
+const OPENAI_MARKETPLACE_FILE = '.agents/plugins/marketplace.json';
+const OPENAI_CATEGORIES = 'Productivity, Creativity, Developer Tools, Business & Operations, Data & Analytics, Communication, Education & Research, Security, Finance, Healthcare, Travel, Entertainment, Other';
 
 const isRootCopy = (path) => path === 'plugin.json' || path === 'mcp.json' || path.startsWith('skills/');
 /** The root copies of the good repo's plugin files, for tests that set the root copies themselves. */
@@ -111,6 +153,8 @@ function makeRepo(changes = {}) {
     [COMMAND_FILE]: command('Call `find_deals`.'),
     [AG_CONNECTOR_FILE]: json(AG_CONNECTOR),
     [LOGO_FILE]: SQUARE_SVG,
+    [OPENAI_CONNECTOR_FILE]: json(OPENAI_CONNECTOR),
+    [OPENAI_MARKETPLACE_FILE]: json(OPENAI_MARKETPLACE),
     ...changes,
   };
   // The root copies follow the plugin's files, so a test that breaks a plugin file breaks one rule, not two.
@@ -122,7 +166,7 @@ function makeRepo(changes = {}) {
       if (path.startsWith(`${PLUGIN}/skills/`)) files[path.slice(PLUGIN.length + 1)] = content;
     }
   }
-  // The Gemini and Antigravity manifests' versions follow the plugin manifest's, for the same reason, unless a test sets them.
+  // The Gemini, Antigravity and OpenAI manifests' versions follow the plugin manifest's, for the same reason, unless a test sets them.
   let version = GEMINI.version;
   try {
     version = JSON.parse(files[MANIFEST_FILE]).version;
@@ -131,6 +175,7 @@ function makeRepo(changes = {}) {
   }
   if (!(GEMINI_FILE in changes)) files[GEMINI_FILE] = json({ ...GEMINI, version });
   if (!(AG_FILE in changes)) files[AG_FILE] = json({ ...ANTIGRAVITY, version });
+  if (!(OPENAI_FILE in changes)) files[OPENAI_FILE] = json({ ...OPENAI, version });
   for (const [path, content] of Object.entries(files)) {
     if (content === null) continue;
     mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -261,11 +306,24 @@ const CASES = [
   ['no suggested prompts is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, suggestedPrompts: [] }) }, [`${AG_FILE}: suggestedPrompts must hold 1 to 3 prompts`]],
   ['a blank suggested prompt is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, suggestedPrompts: ['Find a code.', ' '] }) }, [`${AG_FILE}: suggestedPrompts must hold 1 to 3 prompts`]],
   ['an Antigravity manifest with no logo is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, logo: undefined }) }, [`${AG_FILE}: logo is missing`]],
-  ['a logo file that does not exist is reported', { [LOGO_FILE]: null }, [`${AG_FILE}: logo assets/logo.svg is not a file in the repo`]],
+  // The OpenAI plugin uses the same logo, so it reports the same file.
+  ['a logo file that does not exist is reported', { [LOGO_FILE]: null }, [
+    `${AG_FILE}: logo assets/logo.svg is not a file in the repo`,
+    `${OPENAI_FILE}: interface.logo ./assets/logo.svg is not a file in the repo`,
+    `${OPENAI_FILE}: interface.composerIcon ./assets/logo.svg is not a file in the repo`,
+  ]],
   ['a logo outside the repo is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, logo: '../logo.svg' }) }, [`${AG_FILE}: logo ../logo.svg is not a file in the repo`]],
   ['a logo of a type Antigravity does not take is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, logo: 'assets/logo.gif' }), 'assets/logo.gif': 'GIF89a\n' }, [`${AG_FILE}: logo must be one of svg, png, jpg, jpeg, webp`]],
-  ['an SVG logo that is not square is reported', { [LOGO_FILE]: '<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"></svg>\n' }, [`${AG_FILE}: logo must have a square viewBox`]],
-  ['an SVG logo with no viewBox is reported', { [LOGO_FILE]: '<svg width="128" height="128" xmlns="http://www.w3.org/2000/svg"></svg>\n' }, [`${AG_FILE}: logo must have a square viewBox`]],
+  ['an SVG logo that is not square is reported', { [LOGO_FILE]: '<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"></svg>\n' }, [
+    `${AG_FILE}: logo must have a square viewBox`,
+    `${OPENAI_FILE}: interface.logo must have a square viewBox`,
+    `${OPENAI_FILE}: interface.composerIcon must have a square viewBox`,
+  ]],
+  ['an SVG logo with no viewBox is reported', { [LOGO_FILE]: '<svg width="128" height="128" xmlns="http://www.w3.org/2000/svg"></svg>\n' }, [
+    `${AG_FILE}: logo must have a square viewBox`,
+    `${OPENAI_FILE}: interface.logo must have a square viewBox`,
+    `${OPENAI_FILE}: interface.composerIcon must have a square viewBox`,
+  ]],
   ['a PNG logo of 128 pixels passes', { [AG_FILE]: json({ ...ANTIGRAVITY, logo: 'assets/logo.png' }), 'assets/logo.png': pngHeader(128, 128) }, []],
   ['a PNG logo under 128 pixels is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, logo: 'assets/logo.png' }), 'assets/logo.png': pngHeader(64, 64) }, [`${AG_FILE}: logo must be at least 128 pixels wide, found 64`]],
   ['a PNG logo that is not square is reported', { [AG_FILE]: json({ ...ANTIGRAVITY, logo: 'assets/logo.png' }), 'assets/logo.png': pngHeader(256, 128) }, [`${AG_FILE}: logo must be square, found 256 by 128`]],
@@ -273,6 +331,73 @@ const CASES = [
   ['an Antigravity connector under another name is reported', { [AG_CONNECTOR_FILE]: json({ mcpServers: { promos: { url: MCP_URL } } }) }, [`${AG_CONNECTOR_FILE}: mcpServers must hold exactly one server, named lantern-promos`]],
   ['an Antigravity connector at another address is reported', { [AG_CONNECTOR_FILE]: json({ mcpServers: { 'lantern-promos': { url: 'https://example.com/mcp' } } }) }, [`${AG_CONNECTOR_FILE}: the server must set only url, to ${MCP_URL}`]],
   ['an Antigravity connector with a field beside url is reported', { [AG_CONNECTOR_FILE]: json({ mcpServers: { 'lantern-promos': { url: MCP_URL, oauth: { clientId: 'x' } } } }) }, [`${AG_CONNECTOR_FILE}: the server must set only url, to ${MCP_URL}`]],
+
+  ['a missing OpenAI manifest is reported', { [OPENAI_FILE]: null }, [`${OPENAI_FILE}: file is missing`]],
+  ['an OpenAI manifest that is not valid JSON is a problem, not a crash', { [OPENAI_FILE]: '{ "name": ' }, [`${OPENAI_FILE}: not a valid JSON object`]],
+  ['another file in .codex-plugin is reported', { '.codex-plugin/icon.png': pngHeader(512, 512) }, ['.codex-plugin/icon.png: must not be here, .codex-plugin/ holds only plugin.json']],
+  ['an OpenAI name that differs from the marketplace entry is reported', { [OPENAI_FILE]: openai({}, { name: 'promos' }) }, [`${OPENAI_FILE}: name must equal the marketplace entry name`]],
+  ['an OpenAI version that differs from the plugin is reported', { [OPENAI_FILE]: openai({}, { version: '0.2.0' }) }, [`${OPENAI_FILE}: version must equal the version in ${MANIFEST_FILE}`]],
+  ['an OpenAI manifest with no description is reported', { [OPENAI_FILE]: openai({}, { description: undefined }) }, [`${OPENAI_FILE}: description is missing`]],
+  ['an OpenAI description over 1024 characters is reported', { [OPENAI_FILE]: openai({}, { description: 'x'.repeat(1025) }) }, [`${OPENAI_FILE}: description exceeds 1024 characters`]],
+  ['an OpenAI description of exactly 1024 characters passes', { [OPENAI_FILE]: openai({}, { description: 'x'.repeat(1024) }) }, []],
+  ['an OpenAI manifest with no author name is reported', { [OPENAI_FILE]: openai({}, { author: { url: 'https://lantern.is' } }) }, [`${OPENAI_FILE}: author.name is missing`]],
+  ['an OpenAI homepage that is not https is reported', { [OPENAI_FILE]: openai({}, { homepage: 'http://lanternpromos.com' }) }, [`${OPENAI_FILE}: homepage must be an https address`]],
+  ['skills that point anywhere but the root skills folder are reported', { [OPENAI_FILE]: openai({}, { skills: './plugins/lantern-promos/skills/' }) }, [`${OPENAI_FILE}: skills must be ./skills/`]],
+  ['a connector path other than the root .mcp.json is reported', { [OPENAI_FILE]: openai({}, { mcpServers: './mcp.json' }) }, [`${OPENAI_FILE}: mcpServers must be ./.mcp.json`]],
+  ['an OpenAI manifest that names Claude is reported', { [OPENAI_FILE]: openai({ longDescription: 'Claude finds codes.' }) }, [`${OPENAI_FILE}: must not name Claude, OpenAI asks for provider-neutral text`]],
+  ['an OpenAI manifest with no listing is reported', { [OPENAI_FILE]: json({ ...OPENAI, interface: undefined }) }, [`${OPENAI_FILE}: interface is missing`]],
+  ['a display name over 30 characters is reported', { [OPENAI_FILE]: openai({ displayName: 'x'.repeat(31) }) }, [`${OPENAI_FILE}: interface.displayName exceeds 30 characters, found 31`]],
+  ['a display name of exactly 30 characters passes', { [OPENAI_FILE]: openai({ displayName: 'x'.repeat(30) }) }, []],
+  ['a subtitle over 30 characters is reported', { [OPENAI_FILE]: openai({ shortDescription: 'x'.repeat(31) }) }, [`${OPENAI_FILE}: interface.shortDescription exceeds 30 characters, found 31`]],
+  ['a subtitle on two lines is reported', { [OPENAI_FILE]: openai({ shortDescription: 'Codes\nand deals' }) }, [`${OPENAI_FILE}: interface.shortDescription must fit on one line`]],
+  ['a listing with no long description is reported', { [OPENAI_FILE]: openai({ longDescription: undefined }) }, [`${OPENAI_FILE}: interface.longDescription is missing`]],
+  ['a long description over 4000 characters is reported', { [OPENAI_FILE]: openai({ longDescription: 'x'.repeat(4001) }) }, [`${OPENAI_FILE}: interface.longDescription exceeds 4000 characters, found 4001`]],
+  ['a listing with no developer name is reported', { [OPENAI_FILE]: openai({ developerName: ' ' }) }, [`${OPENAI_FILE}: interface.developerName is missing`]],
+  ['a category OpenAI does not have is reported', { [OPENAI_FILE]: openai({ category: 'Shopping' }) }, [`${OPENAI_FILE}: interface.category must be one of ${OPENAI_CATEGORIES}`]],
+  ['no capabilities is reported', { [OPENAI_FILE]: openai({ capabilities: [] }) }, [`${OPENAI_FILE}: interface.capabilities must hold 1 to 20 labels of up to 120 characters`]],
+  ['more than 20 capabilities are reported', { [OPENAI_FILE]: openai({ capabilities: Array.from({ length: 21 }, (_, index) => `Capability ${index}`) }) }, [`${OPENAI_FILE}: interface.capabilities must hold 1 to 20 labels of up to 120 characters`]],
+  ['a capability over 120 characters is reported', { [OPENAI_FILE]: openai({ capabilities: ['x'.repeat(121)] }) }, [`${OPENAI_FILE}: interface.capabilities must hold 1 to 20 labels of up to 120 characters`]],
+  ['a listing with no support address is reported', { [OPENAI_FILE]: openai({ supportURL: undefined }) }, [`${OPENAI_FILE}: interface.supportURL must be an https address`]],
+  ['a terms address that is not https is reported', { [OPENAI_FILE]: openai({ termsOfServiceURL: 'http://lantern.is/shopper-terms' }) }, [`${OPENAI_FILE}: interface.termsOfServiceURL must be an https address`]],
+  ['more than 3 OpenAI prompts are reported', { [OPENAI_FILE]: openai({ defaultPrompt: ['a', 'b', 'c', 'd'] }) }, [`${OPENAI_FILE}: interface.defaultPrompt must hold 1 to 3 one-line prompts of up to 128 characters, with no @ mention`]],
+  ['an OpenAI prompt over 128 characters is reported', { [OPENAI_FILE]: openai({ defaultPrompt: ['x'.repeat(129)] }) }, [`${OPENAI_FILE}: interface.defaultPrompt must hold 1 to 3 one-line prompts of up to 128 characters, with no @ mention`]],
+  ['an OpenAI prompt with an @ mention is reported', { [OPENAI_FILE]: openai({ defaultPrompt: ['@Lantern Promos find a code.'] }) }, [`${OPENAI_FILE}: interface.defaultPrompt must hold 1 to 3 one-line prompts of up to 128 characters, with no @ mention`]],
+  ['a brand color that is not #RRGGBB is reported', { [OPENAI_FILE]: openai({ brandColor: 'orange' }) }, [`${OPENAI_FILE}: interface.brandColor must be a #RRGGBB color with at least 2:1 contrast against white`]],
+  ['a brand color too light to read on white is reported', { [OPENAI_FILE]: openai({ brandColor: '#FFFF00' }) }, [`${OPENAI_FILE}: interface.brandColor must be a #RRGGBB color with at least 2:1 contrast against white`]],
+  ['a listing with no brand color passes', { [OPENAI_FILE]: openai({ brandColor: undefined }) }, []],
+  ['a listing with no logo is reported', { [OPENAI_FILE]: openai({ logo: undefined }) }, [`${OPENAI_FILE}: interface.logo is missing`]],
+  ['an icon path that does not start with ./ is reported', { [OPENAI_FILE]: openai({ composerIcon: 'assets/logo.svg' }) }, [`${OPENAI_FILE}: interface.composerIcon must start with ./`]],
+  ['an icon file that does not exist is reported', { [OPENAI_FILE]: openai({ composerIcon: './assets/missing.svg' }) }, [`${OPENAI_FILE}: interface.composerIcon ./assets/missing.svg is not a file in the repo`]],
+  ['an icon of a type OpenAI does not take is reported', { [OPENAI_FILE]: openai({ logo: './assets/logo.gif' }), 'assets/logo.gif': 'GIF89a\n' }, [`${OPENAI_FILE}: interface.logo must be one of svg, png, jpg, jpeg, webp`]],
+  ['an SVG icon under 48 wide is reported', { [OPENAI_FILE]: openai({ logo: './assets/small.svg' }), 'assets/small.svg': '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"></svg>\n' }, [`${OPENAI_FILE}: interface.logo must have a viewBox at least 48 wide, found 32`]],
+  ['a PNG icon of 48 pixels passes', { [OPENAI_FILE]: openai({ logo: './assets/icon.png' }), 'assets/icon.png': pngHeader(48, 48) }, []],
+  ['a PNG icon under 48 pixels is reported', { [OPENAI_FILE]: openai({ logo: './assets/icon.png' }), 'assets/icon.png': pngHeader(32, 32) }, [`${OPENAI_FILE}: interface.logo must be at least 48 pixels wide, found 32`]],
+  ['an icon over 5 MiB is reported', { [OPENAI_FILE]: openai({ logo: './assets/icon.png' }), 'assets/icon.png': Buffer.concat([pngHeader(512, 512), Buffer.alloc(5 * 1024 * 1024)]) }, [`${OPENAI_FILE}: interface.logo must be 5242880 bytes or smaller`]],
+  ['an OpenAI manifest with no review cases is reported', { [OPENAI_FILE]: openai({}, { extensions: undefined }) }, [
+    `${OPENAI_FILE}: extensions.com.openai.review.test_cases.positive must hold 5 cases, each with a description, prompt, tools_triggered and expected_behavior`,
+    `${OPENAI_FILE}: extensions.com.openai.review.test_cases.negative must hold 3 cases, each with a description and prompt`,
+  ]],
+  ['4 positive review cases are reported', { [OPENAI_FILE]: openaiReview({ positive: REVIEW.test_cases.positive.slice(1) }) }, [`${OPENAI_FILE}: extensions.com.openai.review.test_cases.positive must hold 5 cases, each with a description, prompt, tools_triggered and expected_behavior`]],
+  ['a positive case with no expected behavior is reported', { [OPENAI_FILE]: openaiReview({ positive: [...REVIEW.test_cases.positive.slice(1), { ...positiveCase(), expected_behavior: undefined }] }) }, [`${OPENAI_FILE}: extensions.com.openai.review.test_cases.positive must hold 5 cases, each with a description, prompt, tools_triggered and expected_behavior`]],
+  ['2 negative review cases are reported', { [OPENAI_FILE]: openaiReview({ negative: [NEGATIVE_CASE, NEGATIVE_CASE] }) }, [`${OPENAI_FILE}: extensions.com.openai.review.test_cases.negative must hold 3 cases, each with a description and prompt`]],
+  ['a review case that names a tool the pinned list does not have is reported', { [OPENAI_FILE]: openaiReview({ positive: [...REVIEW.test_cases.positive.slice(1), positiveCase('find_deals, find_everything')] }) }, [`${OPENAI_FILE}: extensions.com.openai.review.test_cases.positive names find_everything, which is not a tool in scripts/tools.mjs`]],
+  ['a review case that names two pinned tools passes', { [OPENAI_FILE]: openaiReview({ positive: [...REVIEW.test_cases.positive.slice(1), positiveCase('find_store_coupons, get_apply_link')] }) }, []],
+
+  ['a missing root .mcp.json is reported', { [OPENAI_CONNECTOR_FILE]: null }, [`${OPENAI_CONNECTOR_FILE}: file is missing`]],
+  ['an OpenAI connector with a second server is reported', { [OPENAI_CONNECTOR_FILE]: json({ mcpServers: { ...OPENAI_CONNECTOR.mcpServers, other: { type: 'http', url: 'https://example.com/mcp' } } }) }, [`${OPENAI_CONNECTOR_FILE}: mcpServers must hold exactly one server, named lantern-promos`]],
+  ['an OpenAI connector at another address is reported', { [OPENAI_CONNECTOR_FILE]: openaiServer({ ...OPENAI_CONNECTOR.mcpServers['lantern-promos'], url: 'https://example.com/mcp' }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
+  ['an OpenAI connector with no type is reported, since Claude Code would skip it', { [OPENAI_CONNECTOR_FILE]: openaiServer({ url: MCP_URL, extensions: { 'com.openai': { auth: { type: 'none' } } } }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
+  ['an OpenAI connector with headers is reported', { [OPENAI_CONNECTOR_FILE]: openaiServer({ ...OPENAI_CONNECTOR.mcpServers['lantern-promos'], headers: { 'x-source': 'openai' } }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
+  ['an OpenAI connector with no sign-in setting is reported', { [OPENAI_CONNECTOR_FILE]: openaiServer({ type: 'http', url: MCP_URL }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
+  ['an OpenAI connector that asks for OAuth is reported', { [OPENAI_CONNECTOR_FILE]: openaiServer({ type: 'http', url: MCP_URL, extensions: { 'com.openai': { auth: { type: 'oauth' } } } }) }, [`${OPENAI_CONNECTOR_FILE}: extensions must hold only com.openai.auth, with type none`]],
+
+  ['a missing Codex marketplace is reported', { [OPENAI_MARKETPLACE_FILE]: null }, [`${OPENAI_MARKETPLACE_FILE}: file is missing`]],
+  ['a Codex marketplace with no name is reported', { [OPENAI_MARKETPLACE_FILE]: json({ ...OPENAI_MARKETPLACE, name: undefined }) }, [`${OPENAI_MARKETPLACE_FILE}: name is missing`]],
+  ['a Codex marketplace that lists the Claude Code folder is reported', { [OPENAI_MARKETPLACE_FILE]: openaiEntry({ source: { source: 'local', path: `./${PLUGIN}` } }) }, [`${OPENAI_MARKETPLACE_FILE}: plugins must list lantern-promos with a local source at ./, the repo root`]],
+  ['a Codex marketplace that does not list the plugin is reported', { [OPENAI_MARKETPLACE_FILE]: json({ ...OPENAI_MARKETPLACE, plugins: [] }) }, [`${OPENAI_MARKETPLACE_FILE}: plugins must list lantern-promos with a local source at ./, the repo root`]],
+  ['an install policy Codex does not have is reported', { [OPENAI_MARKETPLACE_FILE]: openaiEntry({ policy: { installation: 'ON', authentication: 'ON_USE' } }) }, [`${OPENAI_MARKETPLACE_FILE}: policy.installation must be one of AVAILABLE, INSTALLED_BY_DEFAULT, NOT_AVAILABLE`]],
+  ['a sign-in policy Codex does not have is reported', { [OPENAI_MARKETPLACE_FILE]: openaiEntry({ policy: { installation: 'AVAILABLE' } }) }, [`${OPENAI_MARKETPLACE_FILE}: policy.authentication must be one of ON_INSTALL, ON_USE`]],
+  ['a Codex marketplace category OpenAI does not have is reported', { [OPENAI_MARKETPLACE_FILE]: openaiEntry({ category: 'Shopping' }) }, [`${OPENAI_MARKETPLACE_FILE}: category must be one of ${OPENAI_CATEGORIES}`]],
 
   ['an em dash is reported', { [README_FILE]: `${README}A line ${EM} with a dash.\n` }, [`${README_FILE}: em dash (U+2014)`]],
   ['a dash entity is reported', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.', `Wait 1${EN_ENTITY}2 minutes. ${ALL_TOOLS}`) }, [`${SKILL_FILE}: en dash entity`, `skills/find-things/SKILL.md: en dash entity`]],
