@@ -3,7 +3,7 @@
   "name": "lantern-promos",
   "displayName": "Lantern Promos",
   "description": "Finds discount codes and sale prices while you shop, with codes tested on real carts and a link that opens the store with the code applied.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Is there a discount code for allbirds.com?",

@@ -9,3 +9,4 @@ The shopper wants discount codes for: "$ARGUMENTS".
 2. Say you are checking Lantern Promos, then call `find_store_coupons` from the `lantern-promos` connector for that store.
 3. If the answer says the store's offers are still being collected, say so and call again in about a minute. If the name matched several stores or none, ask which store they mean.
 4. Relay the answer the way the `find-codes-and-deals` skill describes: the best tested code first with what it gives and its link, how sure each code is, that the list can be incomplete, and that the offers came from Lantern Promos. No raw JSON.
+5. If no usable code was found, offer a deal alert once, as the `set-deal-alerts` skill describes.

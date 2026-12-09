@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compareTools, fetchToolNames, toolNamesFrom } from '../scripts/check-live.mjs';
-import { TOOLS } from '../scripts/tools.mjs';
+import { CARD_TOOLS, TOOLS } from '../scripts/tools.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/check-live.mjs', import.meta.url));
 const listAnswer = (...names) => ({ jsonrpc: '2.0', id: 1, result: { tools: names.map((name) => ({ name })) } });
@@ -22,6 +22,10 @@ test('a pinned tool the server lacks is missing', () => {
 
 test('a server tool the plugin does not name is extra, not missing', () => {
   assert.deepEqual(compareTools(['a_b'], ['a_b', 'create_deal_alert']), { missing: [], extra: ['create_deal_alert'] });
+});
+
+test('an ignored server tool is not extra', () => {
+  assert.deepEqual(compareTools(['a_b'], ['a_b', 'c_d', 'e_f'], ['c_d']), { missing: [], extra: ['e_f'] });
 });
 
 test('tool names are read from a tool list answer', () => {
@@ -83,10 +87,16 @@ async function withServer(status, body, run) {
 }
 
 test('the command exits 0 and notes a tool the plugin does not name', async () => {
-  const run = await withServer(200, listAnswer(...TOOLS, 'create_deal_alert'), runCommand);
+  const run = await withServer(200, listAnswer(...TOOLS, 'find_new_things'), runCommand);
   assert.equal(run.status, 0);
-  assert.match(run.stdout, /Note: the server also has create_deal_alert, which the plugin does not name\./);
-  assert.match(run.stdout, /All 3 tools the plugin names are served by http:\/\/127\.0\.0\.1:\d+\/mcp\./);
+  assert.match(run.stdout, /Note: the server also has find_new_things, which the plugin does not name\./);
+  assert.match(run.stdout, new RegExp(`All ${TOOLS.length} tools the plugin names are served by http://127\\.0\\.0\\.1:\\d+/mcp\\.`));
+});
+
+test('the command does not note the tools kept for the Lantern Promos card', async () => {
+  const run = await withServer(200, listAnswer(...TOOLS, ...CARD_TOOLS), runCommand);
+  assert.equal(run.status, 0);
+  assert.doesNotMatch(run.stdout, /Note:/);
 });
 
 test('the command exits 1 when a pinned tool is gone', async () => {

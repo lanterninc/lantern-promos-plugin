@@ -27,7 +27,7 @@ Submit at https://claude.ai/directory/manage as a **Plugin bundle**: source `lan
 
 ## Perplexity
 
-Perplexity installs the plugin folder as it is. With no `plugin.json` at a package's root, it reads `.claude-plugin/plugin.json`, so this repo keeps one manifest for both. It needs only `name` from the manifest, and a `description` of up to 1,024 characters. It takes the connector from `.mcp.json` and the skill from `skills/`. Perplexity plugins carry skills and connectors, not commands, so `/lantern-promos:codes` and `/lantern-promos:deals` work in Claude Code only. The skill covers the same requests.
+Perplexity installs the plugin folder as it is. With no `plugin.json` at a package's root, it reads `.claude-plugin/plugin.json`, so this repo keeps one manifest for both. It needs only `name` from the manifest, and a `description` of up to 1,024 characters. It takes the connector from `.mcp.json` and the skills from `skills/`. Perplexity plugins carry skills and connectors, not commands, so `/lantern-promos:codes` and `/lantern-promos:deals` work in Claude Code only. The skills cover the same requests.
 
 `npm run validate` checks Perplexity's limits: up to 32 skills, 1,000 files and 20 MB in the plugin folder. It also checks that no `plugin.json` or `mcp.json` sits at the folder's root, where Perplexity would read it ahead of the Claude Code files.
 
@@ -61,7 +61,7 @@ Google takes Lantern Promos in two places.
 
 ### Gemini CLI
 
-Gemini CLI installs a repo's root as the extension. It reads `gemini-extension.json` there, which names the connector, and loads the skill from the root copy in `skills/`, the same one Perplexity reads. Its commands are TOML files, so `/lantern-promos:codes` and `/lantern-promos:deals` do not carry over. The skill covers the same requests.
+Gemini CLI installs a repo's root as the extension. It reads `gemini-extension.json` there, which names the connector, and loads the skills from the root copy in `skills/`, the same one Perplexity reads. Its commands are TOML files, so `/lantern-promos:codes` and `/lantern-promos:deals` do not carry over. The skills cover the same requests.
 
 ```bash
 gemini extensions install https://github.com/lanterninc/lantern-promos-plugin
@@ -83,7 +83,7 @@ Antigravity, Google's agent app and CLI, also installs the repo's root as the pl
 | `.antigravity-plugin/README.md` | The page the Marketplace shows before someone installs |
 | `mcp_config.json` | The connector. Antigravity ignores `.mcp.json` and `mcp.json` |
 | `assets/logo.svg` | The logo: the Lantern Promos icon from lanternpromos.com with a transparent margin, as Antigravity asks |
-| `skills/` | The skill, the same root copy Perplexity and Gemini CLI read. Antigravity runs a skill as a slash command, `/find-codes-and-deals` |
+| `skills/` | The skills, the same root copy Perplexity and Gemini CLI read. Antigravity runs each skill as a slash command, such as `/find-codes-and-deals` |
 
 ```bash
 agy plugin install https://github.com/lanterninc/lantern-promos-plugin
@@ -105,7 +105,7 @@ Then add that line, and the link `antigravity://plugin/lantern-promos?marketplac
 
 ## When the server changes
 
-`scripts/tools.mjs` pins the server address and the tool names the skill and commands may use. When the Lantern Promos server adds, renames or removes a tool, update that list and the wording together.
+`scripts/tools.mjs` pins the server address and the tool names the skills and commands may use. It also lists the tools the server keeps for its own Lantern Promos card, such as `send_offer_feedback`, which an assistant must not call: the wording never names them, and `npm run check:live` does not note them. When the Lantern Promos server adds, renames or removes a tool, update those lists and the wording together.
 
 `npm run check:live` exits 1 when the server no longer has a pinned tool, and 2 when the server could not be asked at all, which says nothing about the tools. The `live` workflow runs it every week and on every push to `main`.
 
