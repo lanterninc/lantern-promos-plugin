@@ -2,11 +2,12 @@
 // Checks the repo before a release or a directory submission: the marketplace, the plugin manifest, the connector,
 // the icon, the listing README, skill and command frontmatter, the tool names the wording uses, Perplexity's limits
 // for a plugin package, the root copies Perplexity imports from the repo's own address, the Gemini CLI extension
-// manifest at the root, the Antigravity plugin, and no em or en dashes (or the HTML entities that render as them) in
-// any text file.
+// manifest at the root, the Antigravity plugin, the OpenAI plugin that ChatGPT and Codex share, and no em or en dashes
+// (or the HTML entities that render as them) in any text file.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { isMain } from './is-main.mjs';
 import { MCP_SERVER_KEY, MCP_URL, TOOLS } from './tools.mjs';
 
@@ -45,6 +46,29 @@ const ANTIGRAVITY_DESCRIPTION_MAX = 160;
 const ANTIGRAVITY_MAX_PROMPTS = 3;
 const ANTIGRAVITY_LOGO_MIN = 128;
 const LOGO_TYPES = ['svg', 'png', 'jpg', 'jpeg', 'webp'];
+// OpenAI's rules for a plugin in the directory ChatGPT and Codex share: the most characters each listing field takes,
+// the categories its package check accepts, how many capabilities, prompts and review cases it takes, the icon's
+// smallest size and largest file, and the install policies a Codex marketplace entry takes.
+const OPENAI_MAX_DESCRIPTION = 1024;
+const OPENAI_LISTING_TEXT = { displayName: 30, shortDescription: 30, longDescription: 4000, developerName: 80 };
+const OPENAI_LISTING_URLS = ['websiteURL', 'supportURL', 'privacyPolicyURL', 'termsOfServiceURL'];
+const OPENAI_CATEGORIES = [
+  'Productivity', 'Creativity', 'Developer Tools', 'Business & Operations', 'Data & Analytics', 'Communication',
+  'Education & Research', 'Security', 'Finance', 'Healthcare', 'Travel', 'Entertainment', 'Other',
+];
+const OPENAI_MAX_CAPABILITIES = 20;
+const OPENAI_MAX_CAPABILITY = 120;
+const OPENAI_MAX_PROMPTS = 3;
+const OPENAI_MAX_PROMPT = 128;
+const OPENAI_MIN_CONTRAST = 2;
+const OPENAI_ICON_MIN = 48;
+const OPENAI_ICON_MAX_BYTES = 5 * 1024 * 1024;
+const OPENAI_POSITIVE_CASES = 5;
+const OPENAI_NEGATIVE_CASES = 3;
+const OPENAI_INSTALLATION = ['AVAILABLE', 'INSTALLED_BY_DEFAULT', 'NOT_AVAILABLE'];
+const OPENAI_AUTHENTICATION = ['ON_INSTALL', 'ON_USE'];
+// The search tools need no sign-in, so the connector tells OpenAI's directory there is none.
+const OPENAI_CONNECTOR_EXTENSIONS = { 'com.openai': { auth: { type: 'none' } } };
 // A tool name in backticks: lower case words joined by underscores, with or without a connector prefix that ends in "__".
 const TOOL_MENTION = /`(?:[A-Za-z0-9_-]+__)?([a-z]+(?:_[a-z]+)+)`/g;
 
@@ -314,7 +338,7 @@ function checkAntigravity(rootDir, plugin, problems) {
     if (!Array.isArray(prompts) || prompts.length === 0 || prompts.length > ANTIGRAVITY_MAX_PROMPTS || !prompts.every(isText)) {
       problem(`suggestedPrompts must hold 1 to ${ANTIGRAVITY_MAX_PROMPTS} prompts`);
     }
-    checkLogo(rootDir, manifest.logo, problem);
+    checkImage(rootDir, manifest.logo, { field: 'logo', minPixels: ANTIGRAVITY_LOGO_MIN }, problem);
   }
 
   const configFile = 'mcp_config.json';
@@ -333,31 +357,192 @@ function checkAntigravity(rootDir, plugin, problems) {
   if (fields !== 'url' || server.url !== MCP_URL) problem(`the server must set only url, to ${MCP_URL}`);
 }
 
-/** Checks the Antigravity logo: a square SVG, PNG, JPEG or WebP in the repo, at least 128 pixels wide when it is a PNG. */
-function checkLogo(rootDir, logo, problem) {
-  if (!isText(logo)) {
-    problem('logo is missing');
+/**
+ * Checks a listing image: a square SVG, PNG, JPEG or WebP in the repo. field names it in each message. minPixels is the
+ * smallest a PNG may be, minSvg the smallest an SVG's viewBox may be, and maxBytes the largest the file may be.
+ */
+function checkImage(rootDir, image, { field, minPixels, minSvg = 0, maxBytes = Infinity }, problem) {
+  if (!isText(image)) {
+    problem(`${field} is missing`);
     return;
   }
-  const path = join(rootDir, logo);
+  const path = join(rootDir, image);
   if (rel(rootDir, path).startsWith('..') || !existsSync(path) || !statSync(path).isFile()) {
-    problem(`logo ${logo} is not a file in the repo`);
+    problem(`${field} ${image} is not a file in the repo`);
     return;
   }
-  const type = logo.slice(logo.lastIndexOf('.') + 1).toLowerCase();
+  const type = image.slice(image.lastIndexOf('.') + 1).toLowerCase();
   if (!LOGO_TYPES.includes(type)) {
-    problem(`logo must be one of ${LOGO_TYPES.join(', ')}`);
+    problem(`${field} must be one of ${LOGO_TYPES.join(', ')}`);
     return;
   }
+  if (statSync(path).size > maxBytes) problem(`${field} must be ${maxBytes} bytes or smaller`);
   if (type === 'svg') {
     const box = /<svg\b[^>]*\bviewBox="([^"]+)"/.exec(readFileSync(path, 'utf8'))?.[1].trim().split(/[\s,]+/).map(Number);
-    if (!box || box.length !== 4 || box[2] <= 0 || box[2] !== box[3]) problem('logo must have a square viewBox');
+    if (!box || box.length !== 4 || box[2] <= 0 || box[2] !== box[3]) problem(`${field} must have a square viewBox`);
+    else if (box[2] < minSvg) problem(`${field} must have a viewBox at least ${minSvg} wide, found ${box[2]}`);
   } else if (type === 'png') {
     const size = pngSize(readFileSync(path));
-    if (!size) problem('logo is not a PNG');
-    else if (size.width !== size.height) problem(`logo must be square, found ${size.width} by ${size.height}`);
-    else if (size.width < ANTIGRAVITY_LOGO_MIN) problem(`logo must be at least ${ANTIGRAVITY_LOGO_MIN} pixels wide, found ${size.width}`);
+    if (!size) problem(`${field} is not a PNG`);
+    else if (size.width !== size.height) problem(`${field} must be square, found ${size.width} by ${size.height}`);
+    else if (size.width < minPixels) problem(`${field} must be at least ${minPixels} pixels wide, found ${size.width}`);
   }
+}
+
+/** The WCAG contrast ratio between two #RRGGBB colors. */
+function contrast(a, b) {
+  const luminance = (hex) => {
+    const [r, g, bl] = [1, 3, 5].map((start) => {
+      const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/**
+ * Checks the OpenAI plugin, which ChatGPT and Codex share. The repo's root is the plugin, in OpenAI's Codex layout.
+ * Codex reads .codex-plugin/plugin.json ahead of the root plugin.json, which is Perplexity's copy of the Claude Code
+ * manifest. The manifest names the root .mcp.json as the connector and the root copy in skills/ as the skills.
+ * .agents/plugins/marketplace.json lists the root, so Codex can install the plugin from the repo.
+ */
+function checkOpenAI(rootDir, plugin, problems) {
+  checkOpenAIManifest(rootDir, plugin, problems);
+  checkOpenAIConnector(rootDir, problems);
+  checkOpenAIMarketplace(rootDir, plugin, problems);
+}
+
+/** Checks the manifest, with every field OpenAI's directory needs for a plugin with a tool server. */
+function checkOpenAIManifest(rootDir, plugin, problems) {
+  const file = '.codex-plugin/plugin.json';
+  // OpenAI keeps only the manifest in .codex-plugin/. Everything it names sits at the plugin's root.
+  const dir = join(rootDir, '.codex-plugin');
+  if (existsSync(dir) && statSync(dir).isDirectory()) {
+    for (const name of readdirSync(dir).filter((name) => name !== 'plugin.json')) {
+      problems.push({ file: `.codex-plugin/${name}`, line: 0, message: 'must not be here, .codex-plugin/ holds only plugin.json' });
+    }
+  }
+  const manifest = readJson(rootDir, file, problems);
+  if (!manifest) return;
+  const problem = (message) => problems.push({ file, line: 1, message });
+  if (manifest.name !== plugin.name) problem('name must equal the marketplace entry name');
+  checkVersionFollows(rootDir, plugin, manifest, problem);
+  if (!isText(manifest.description)) problem('description is missing');
+  else if (manifest.description.length > OPENAI_MAX_DESCRIPTION) problem(`description exceeds ${OPENAI_MAX_DESCRIPTION} characters`);
+  if (!isText(manifest.author?.name)) problem('author.name is missing');
+  for (const [key, value] of [['author.url', manifest.author?.url], ['homepage', manifest.homepage]]) {
+    if (!isHttps(value)) problem(`${key} must be an https address`);
+  }
+  // OpenAI accepts only these: the root skills/ folder and the root .mcp.json.
+  if (manifest.skills !== './skills/') problem('skills must be ./skills/');
+  if (manifest.mcpServers !== './.mcp.json') problem('mcpServers must be ./.mcp.json');
+  // OpenAI asks for text that does not name another company's assistant.
+  if (/\bClaude\b/.test(JSON.stringify(manifest))) problem('must not name Claude, OpenAI asks for provider-neutral text');
+  checkOpenAIListing(rootDir, manifest.interface, problem);
+  checkOpenAIReview(manifest.extensions?.['com.openai']?.review, problem);
+}
+
+/** Checks the listing the directory shows, with the limits it sets for a public submission. */
+function checkOpenAIListing(rootDir, listing, problem) {
+  if (listing === null || typeof listing !== 'object' || Array.isArray(listing)) {
+    problem('interface is missing');
+    return;
+  }
+  for (const [key, max] of Object.entries(OPENAI_LISTING_TEXT)) {
+    if (!isText(listing[key])) problem(`interface.${key} is missing`);
+    else if (listing[key].length > max) problem(`interface.${key} exceeds ${max} characters, found ${listing[key].length}`);
+  }
+  if (isText(listing.shortDescription) && /[\r\n]/.test(listing.shortDescription)) problem('interface.shortDescription must fit on one line');
+  if (!OPENAI_CATEGORIES.includes(listing.category)) problem(`interface.category must be one of ${OPENAI_CATEGORIES.join(', ')}`);
+  const capabilities = listing.capabilities;
+  if (!Array.isArray(capabilities) || capabilities.length === 0 || capabilities.length > OPENAI_MAX_CAPABILITIES
+    || !capabilities.every((label) => isText(label) && label.length <= OPENAI_MAX_CAPABILITY)) {
+    problem(`interface.capabilities must hold 1 to ${OPENAI_MAX_CAPABILITIES} labels of up to ${OPENAI_MAX_CAPABILITY} characters`);
+  }
+  // A tool server's review needs all four addresses.
+  for (const key of OPENAI_LISTING_URLS) {
+    if (!isHttps(listing[key])) problem(`interface.${key} must be an https address`);
+  }
+  const prompts = listing.defaultPrompt;
+  if (!Array.isArray(prompts) || prompts.length === 0 || prompts.length > OPENAI_MAX_PROMPTS
+    || !prompts.every((prompt) => isText(prompt) && prompt.length <= OPENAI_MAX_PROMPT && !/[\r\n@]/.test(prompt))) {
+    problem(`interface.defaultPrompt must hold 1 to ${OPENAI_MAX_PROMPTS} one-line prompts of up to ${OPENAI_MAX_PROMPT} characters, with no @ mention`);
+  }
+  if (listing.brandColor !== undefined
+    && (typeof listing.brandColor !== 'string' || !/^#[0-9A-Fa-f]{6}$/.test(listing.brandColor) || contrast(listing.brandColor, '#FFFFFF') < OPENAI_MIN_CONTRAST)) {
+    problem(`interface.brandColor must be a #RRGGBB color with at least ${OPENAI_MIN_CONTRAST}:1 contrast against white`);
+  }
+  for (const key of ['logo', 'composerIcon']) {
+    const field = `interface.${key}`;
+    if (isText(listing[key]) && !listing[key].startsWith('./')) problem(`${field} must start with ./`);
+    checkImage(rootDir, listing[key], { field, minPixels: OPENAI_ICON_MIN, minSvg: OPENAI_ICON_MIN, maxBytes: OPENAI_ICON_MAX_BYTES }, problem);
+  }
+}
+
+/**
+ * Checks the review cases the directory imports from the manifest: five requests that should use the tools, each naming
+ * the pinned tools it expects, and three that should not.
+ */
+function checkOpenAIReview(review, problem) {
+  const at = 'extensions.com.openai.review.test_cases';
+  const positive = review?.test_cases?.positive;
+  const negative = review?.test_cases?.negative;
+  if (!Array.isArray(positive) || positive.length !== OPENAI_POSITIVE_CASES
+    || !positive.every((item) => ['description', 'prompt', 'tools_triggered', 'expected_behavior'].every((key) => isText(item?.[key])))) {
+    problem(`${at}.positive must hold ${OPENAI_POSITIVE_CASES} cases, each with a description, prompt, tools_triggered and expected_behavior`);
+  }
+  if (!Array.isArray(negative) || negative.length !== OPENAI_NEGATIVE_CASES || !negative.every((item) => isText(item?.description) && isText(item?.prompt))) {
+    problem(`${at}.negative must hold ${OPENAI_NEGATIVE_CASES} cases, each with a description and prompt`);
+  }
+  for (const item of Array.isArray(positive) ? positive : []) {
+    if (!isText(item?.tools_triggered)) continue;
+    for (const tool of item.tools_triggered.split(',').map((name) => name.trim())) {
+      if (!TOOLS.includes(tool)) problem(`${at}.positive names ${tool}, which is not a tool in scripts/tools.mjs`);
+    }
+  }
+}
+
+/**
+ * Checks the connector at the root. type keeps the file valid for Claude Code, which reads a root .mcp.json as the
+ * repo's own servers. Codex reads url. The extension tells OpenAI's directory how to sign in, and there is no sign-in.
+ */
+function checkOpenAIConnector(rootDir, problems) {
+  const file = '.mcp.json';
+  const config = readJson(rootDir, file, problems);
+  if (!config) return;
+  const problem = (message) => problems.push({ file, line: 1, message });
+  const servers = config.mcpServers !== null && typeof config.mcpServers === 'object' ? config.mcpServers : {};
+  const keys = Object.keys(servers);
+  if (keys.length !== 1 || keys[0] !== MCP_SERVER_KEY) {
+    problem(`mcpServers must hold exactly one server, named ${MCP_SERVER_KEY}`);
+    return;
+  }
+  const server = servers[MCP_SERVER_KEY];
+  const fields = server !== null && typeof server === 'object' ? Object.keys(server).sort().join(',') : '';
+  if (fields !== 'extensions,type,url' || server.type !== 'http' || server.url !== MCP_URL) {
+    problem(`the server must set only type, to http, url, to ${MCP_URL}, and extensions`);
+  } else if (!isDeepStrictEqual(server.extensions, OPENAI_CONNECTOR_EXTENSIONS)) {
+    problem('extensions must hold only com.openai.auth, with type none');
+  }
+}
+
+/** Checks the Codex marketplace that lists the repo's root as the plugin. */
+function checkOpenAIMarketplace(rootDir, plugin, problems) {
+  const file = '.agents/plugins/marketplace.json';
+  const marketplace = readJson(rootDir, file, problems);
+  if (!marketplace) return;
+  const problem = (message) => problems.push({ file, line: 1, message });
+  if (!isText(marketplace.name)) problem('name is missing');
+  const entry = (Array.isArray(marketplace.plugins) ? marketplace.plugins : []).find((item) => item?.name === plugin.name);
+  if (entry?.source?.source !== 'local' || entry.source.path !== './') {
+    problem(`plugins must list ${plugin.name} with a local source at ./, the repo root`);
+    return;
+  }
+  if (!OPENAI_INSTALLATION.includes(entry.policy?.installation)) problem(`policy.installation must be one of ${OPENAI_INSTALLATION.join(', ')}`);
+  if (!OPENAI_AUTHENTICATION.includes(entry.policy?.authentication)) problem(`policy.authentication must be one of ${OPENAI_AUTHENTICATION.join(', ')}`);
+  if (!OPENAI_CATEGORIES.includes(entry.category)) problem(`category must be one of ${OPENAI_CATEGORIES.join(', ')}`);
 }
 
 function checkIcon(rootDir, plugin, problems) {
@@ -496,6 +681,7 @@ export function validate(rootDir) {
     checkRootCopies(rootDir, plugins[0], problems);
     checkGemini(rootDir, plugins[0], problems);
     checkAntigravity(rootDir, plugins[0], problems);
+    checkOpenAI(rootDir, plugins[0], problems);
   }
   checkDashes(rootDir, problems);
   return problems;

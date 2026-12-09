@@ -1,0 +1,12 @@
+{
+  "name": "lantern-promos",
+  "interface": { "displayName": "Lantern Promos" },
+  "plugins": [
+    {
+      "name": "lantern-promos",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
+      "category": "Other"
+    }
+  ]
+}

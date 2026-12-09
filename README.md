@@ -32,6 +32,15 @@ In Antigravity CLI:
 agy plugin install https://github.com/lanterninc/lantern-promos-plugin
 ```
 
+In Codex CLI:
+
+```
+codex plugin marketplace add lanterninc/lantern-promos-plugin
+codex plugin add lantern-promos@lantern-promos
+```
+
+ChatGPT gets Lantern Promos from OpenAI's plugin directory once OpenAI lists it. Until then, see [docs/publishing.md](docs/publishing.md#chatgpt-and-codex).
+
 What it does and how to use it: [plugins/lantern-promos/README.md](plugins/lantern-promos/README.md).
 
 ## What is in this repo
@@ -43,6 +52,7 @@ What it does and how to use it: [plugins/lantern-promos/README.md](plugins/lante
 | `plugin.json`, `mcp.json`, `skills/` | Copies of the plugin's manifest, connector and skills, which Perplexity reads when you import the repo's address. `npm run sync:root` makes them |
 | `gemini-extension.json` | The Gemini CLI extension manifest. Gemini CLI installs the repo's root and loads the skill from `skills/` |
 | `.antigravity-plugin/`, `mcp_config.json`, `assets/logo.svg` | The Antigravity plugin's manifest and Marketplace page, its connector, and its logo. Antigravity also installs the repo's root and loads the skill from `skills/` |
+| `.codex-plugin/`, `.mcp.json`, `.agents/plugins/marketplace.json` | The OpenAI plugin that ChatGPT and Codex share: its manifest, with the directory listing, its connector, and the Codex marketplace that lists the repo's root. It loads the skills from `skills/` and uses `assets/logo.svg` |
 | `scripts/tools.mjs` | The server address and the tool names the plugin's wording may use |
 | `scripts/validate.mjs` | Checks the repo before a release |
 | `scripts/check-live.mjs` | Checks the live server still has the tools the plugin names |

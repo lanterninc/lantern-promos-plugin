@@ -44,3 +44,28 @@ Install the plugin from a checkout with `agy plugin install .`, or from the repo
 2. Run `/find-codes-and-deals allbirds.com`. Antigravity checks Lantern Promos for codes at that store.
 
 To run these without the prompts, with `agy -p`, allow the search tools for that run only: `--settings '{"permissions":{"allow":["mcp(lantern-promos_lantern-promos/find_store_coupons)","mcp(lantern-promos_lantern-promos/find_deals)","mcp(lantern-promos_lantern-promos/get_apply_link)"]}}'`. Without it, `agy -p` denies the tool call and only says it is checking.
+
+## ChatGPT and Codex
+
+The OpenAI plugin has no commands, so skip steps 3 and 4 everywhere below.
+
+### Codex CLI
+
+Add the marketplace from a checkout with `codex plugin marketplace add .`, or from a branch with `codex plugin marketplace add lanterninc/lantern-promos-plugin --ref <branch>`. If it is already added, run `codex plugin marketplace remove lantern-promos` first. To keep your own Codex setup out of it, set `CODEX_HOME` to an empty folder for these commands. Then:
+
+1. Run `codex plugin add lantern-promos@lantern-promos`. `codex plugin list` shows its source as the repo's root, not `plugins/lantern-promos`.
+2. Run `codex mcp list`. It lists `lantern-promos` at `https://mcp.lanternpromos.com/mcp`.
+3. Start a session with `codex`, which asks you to sign in the first time. Run steps 1 and 2 above. Codex's answer should do the same as Claude's. Allow the tool calls if Codex asks.
+4. Type `$`, pick `lantern-promos:find-codes-and-deals`, and add `allbirds.com`. Codex checks Lantern Promos for codes at that store.
+
+### ChatGPT
+
+Before the plugin is listed, try the server in ChatGPT on the web:
+
+1. At https://chatgpt.com/plugins, select **+**, then **Add custom MCP server**. Name it Lantern Promos, enter `https://mcp.lanternpromos.com/mcp`, and choose **No authentication**. Accept the warning and select **Create as a plugin**.
+2. Install it from your personal plugins. Start a new **Work** chat, type `@`, and pick Lantern Promos.
+3. Run steps 1 and 2 above. This tries the tools only, since a custom server has no skill.
+
+To try the whole plugin, skill included, use the ChatGPT desktop app. Add the marketplace with Codex CLI as above, restart the app, open **Plugins**, choose the Lantern Promos marketplace, and install. Run steps 1 and 2 in a new **Work** chat.
+
+Before submitting to the directory, run the eight review cases in `.codex-plugin/plugin.json` the same way, and record the video the review asks for. Once the plugin is listed, install it from **Plugins** and run steps 1 and 2 in both **Chat** and **Work**, on the web and on a phone.
