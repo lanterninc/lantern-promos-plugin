@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MCP_URL } from '../scripts/tools.mjs';
+import { MCP_URL, TOOLS } from '../scripts/tools.mjs';
 import { validate } from '../scripts/validate.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/validate.mjs', import.meta.url));
@@ -18,7 +18,8 @@ const EN_ENTITY = '&' + 'ndash;';
 const EN_ENTITY_HEX = '&' + '#x2013;';
 const EM_ENTITY = '&' + 'mdash;';
 const EM_ENTITY_NUMBERED = '&' + '#8212;';
-const ALL_TOOLS = 'Call `find_store_coupons`, `find_deals` or `get_apply_link`.';
+const callTools = (names) => `Call ${names.map((name) => `\`${name}\``).join(', ')}.`;
+const ALL_TOOLS = callTools(TOOLS);
 const roots = [];
 
 afterEach(() => {
@@ -191,9 +192,7 @@ const CASES = [
 
   ['a skill folder with no SKILL.md is reported, and its tools count as unnamed', { [SKILL_FILE]: null, [`${PLUGIN}/skills/find-things/notes.md`]: 'x\n' }, [
     `${PLUGIN}/skills/find-things: skill folder has no SKILL.md`,
-    `${PLUGIN}/skills: no skill names the tool find_store_coupons`,
-    `${PLUGIN}/skills: no skill names the tool find_deals`,
-    `${PLUGIN}/skills: no skill names the tool get_apply_link`,
+    ...TOOLS.map((tool) => `${PLUGIN}/skills: no skill names the tool ${tool}`),
   ]],
   ['a skill with no frontmatter is reported', { [SKILL_FILE]: `# Title\n\n${ALL_TOOLS}\n` }, [`${SKILL_FILE}: missing frontmatter`]],
   ['a skill whose name differs from its folder is reported', { [SKILL_FILE]: skill('other-name', 'Use when someone is buying something online.') }, [`${SKILL_FILE}: name must equal folder name`]],
@@ -210,7 +209,8 @@ const CASES = [
   ['a tool the pinned list does not have is reported', { [COMMAND_FILE]: command('Call `find_coupon_codes`.') }, [`${COMMAND_FILE}: find_coupon_codes is not a tool in scripts/tools.mjs`]],
   ['a tool named with its connector prefix is still checked', { [COMMAND_FILE]: command('Call `mcp__plugin_lantern-promos_lantern-promos__find_everything`.') }, [`${COMMAND_FILE}: find_everything is not a tool in scripts/tools.mjs`]],
   ['a pinned tool named with its connector prefix passes', { [COMMAND_FILE]: command('Call `mcp__plugin_lantern-promos_lantern-promos__find_deals`.') }, []],
-  ['a pinned tool that no skill names is reported', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.', 'Call `find_store_coupons` or `find_deals`.') }, [`${PLUGIN}/skills: no skill names the tool get_apply_link`]],
+  ['a pinned tool that no skill names is reported', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.', callTools(TOOLS.filter((tool) => tool !== 'get_apply_link'))) }, [`${PLUGIN}/skills: no skill names the tool get_apply_link`]],
+  ['a card tool is not a tool the wording may name', { [COMMAND_FILE]: command('Call `send_offer_feedback`.') }, [`${COMMAND_FILE}: send_offer_feedback is not a tool in scripts/tools.mjs`]],
 
   ['a plugin.json at the plugin root is reported, since Perplexity would read it first', { [`${PLUGIN}/plugin.json`]: json(MANIFEST) }, [`${PLUGIN}/plugin.json: must not exist, Perplexity would read it in place of .claude-plugin/plugin.json`]],
   ['an mcp.json at the plugin root is reported', { [`${PLUGIN}/mcp.json`]: json(CONNECTOR) }, [`${PLUGIN}/mcp.json: must not exist, the connector lives in .mcp.json`]],

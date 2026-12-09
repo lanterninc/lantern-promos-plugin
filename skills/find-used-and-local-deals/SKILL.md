@@ -1,0 +1,26 @@
+---
+name: find-used-and-local-deals
+description: Use when the user wants to buy something used, second-hand or from a local seller, wants to pick an item up nearby, or mentions Facebook Marketplace.
+---
+
+# Find used and local deals with Lantern Promos
+
+Lantern Promos searches Facebook Marketplace listings in the United States with `find_facebook_marketplace_deals`, from the `lantern-promos` connector. It returns up to 10 listings, cheapest first.
+
+## Steps
+
+1. Unless the shopper already gave one, ask for their US ZIP code, or their city and state, and wait for the reply. Without one, only listings that ship come back. A ZIP code or city is all the search needs, so do not ask for a street address.
+2. Say you are checking Lantern Promos, then search with what they want, and their top price if they gave one. Leave the condition out unless they want only new items, because a search cannot be limited to used ones.
+3. For each listing you share, give its price, where it is, whether it can be picked up or shipped, and its link.
+4. Say the listings came from Lantern Promos, and that Lantern Promos has not checked the listings or their sellers.
+5. If the shopper would also buy new, offer to check stores for a deal, as the `find-codes-and-deals` skill describes.
+
+The tool's own description says what to send and what the answer means. Follow it over this page, because it changes with the server.
+
+If the tool is not available, say Lantern Promos is not connected and that it can be added in the app's connector, app or plugin settings. Do not answer from memory in its place.
+
+## What not to do
+
+- Do not invent a listing, a price or a seller's details. Share only what the answer returned.
+- Do not say an item is in good condition, or a seller is trustworthy, unless the listing itself says so, and then say it is the seller's claim.
+- Do not contact a seller or arrange a purchase. The shopper does that on Facebook Marketplace.
