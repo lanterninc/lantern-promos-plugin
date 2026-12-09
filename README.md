@@ -47,11 +47,11 @@ What it does and how to use it: [plugins/lantern-promos/README.md](plugins/lante
 
 | Path | What it holds |
 | --- | --- |
-| `plugins/lantern-promos/` | The plugin: its manifest and icon, the connector, one skill and two commands |
+| `plugins/lantern-promos/` | The plugin: its manifest and icon, the connector, three skills and two commands |
 | `.claude-plugin/marketplace.json` | The marketplace that lists the plugin |
 | `plugin.json`, `mcp.json`, `skills/` | Copies of the plugin's manifest, connector and skills, which Perplexity reads when you import the repo's address. `npm run sync:root` makes them |
-| `gemini-extension.json` | The Gemini CLI extension manifest. Gemini CLI installs the repo's root and loads the skill from `skills/` |
-| `.antigravity-plugin/`, `mcp_config.json`, `assets/logo.svg` | The Antigravity plugin's manifest and Marketplace page, its connector, and its logo. Antigravity also installs the repo's root and loads the skill from `skills/` |
+| `gemini-extension.json` | The Gemini CLI extension manifest. Gemini CLI installs the repo's root and loads the skills from `skills/` |
+| `.antigravity-plugin/`, `mcp_config.json`, `assets/logo.svg` | The Antigravity plugin's manifest and Marketplace page, its connector, and its logo. Antigravity also installs the repo's root and loads the skills from `skills/` |
 | `.codex-plugin/`, `.mcp.json`, `.agents/plugins/marketplace.json` | The OpenAI plugin that ChatGPT and Codex share: its manifest, with the directory listing, its connector, and the Codex marketplace that lists the repo's root. It loads the skills from `skills/` and uses `assets/logo.svg` |
 | `scripts/tools.mjs` | The server address and the tool names the plugin's wording may use |
 | `scripts/validate.mjs` | Checks the repo before a release |

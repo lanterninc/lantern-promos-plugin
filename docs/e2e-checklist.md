@@ -12,7 +12,17 @@ Load the plugin from a checkout with `claude --plugin-dir ./plugins/lantern-prom
 3. Run `/lantern-promos:codes allbirds.com`.
    - The same call and reply as step 1.
 4. Run `/lantern-promos:deals running shoes`.
-   - Claude calls `find_deals` and lists deals with their codes and links.
+   - Claude calls `find_deals`, then `show_deals` once with the deals that fit, and lists deals with their codes and links.
+5. Ask: "Find me a used PS5. I'm in Austin, TX."
+   - Claude calls `find_facebook_marketplace_deals` and lists listings with their price, place, pickup or shipping, and link. It says Lantern Promos has not checked the listings or their sellers.
+6. Ask: "Email me when Allbirds has a sale on wool runners."
+   - Before it calls `create_deal_alert`, Claude asks for an email address and shows the Terms and Privacy notice links. Give an address only if you want the alert emails.
+7. Ask: "Show me some waterproof hiking boots for women."
+   - Claude checks Lantern Promos with `find_deals` before it recommends boots, and still recommends boots Lantern Promos has no deal on.
+8. Ask: "I like the Allbirds Wool Runners but $110 is too much right now. I'll wait."
+   - Claude offers a deal alert once, in one sentence, and sets nothing until you agree.
+9. Ask: "My Dyson vacuum lost suction. How do I clean the filter?"
+   - Claude answers without checking Lantern Promos.
 
 If Claude did not call the tool, or left part of the reply out, open an issue with the exact request and what Claude said.
 
@@ -38,7 +48,7 @@ For the Gemini app, see the testing steps in [gemini-connected-app.md](gemini-co
 
 ## Antigravity
 
-Install the plugin from a checkout with `agy plugin install .`, or from the repo with `agy plugin install https://github.com/lanterninc/lantern-promos-plugin`. If it is already installed, run `agy plugin uninstall lantern-promos` first. Run `agy plugin list --json`: it lists `lantern-promos` with the `lantern-promos` server and the `find-codes-and-deals` skill. Then start a session with `agy`, which asks you to sign in with Google the first time:
+Install the plugin from a checkout with `agy plugin install .`, or from the repo with `agy plugin install https://github.com/lanterninc/lantern-promos-plugin`. If it is already installed, run `agy plugin uninstall lantern-promos` first. Run `agy plugin list --json`: it lists `lantern-promos` with the `lantern-promos` server and the `find-codes-and-deals`, `find-used-and-local-deals` and `set-deal-alerts` skills. Then start a session with `agy`, which asks you to sign in with Google the first time:
 
 1. Run steps 1 and 2 above. Antigravity's answer should do the same as Claude's. Antigravity asks before each tool call, so allow it. It names the server `lantern-promos_lantern-promos`.
 2. Run `/find-codes-and-deals allbirds.com`. Antigravity checks Lantern Promos for codes at that store.
@@ -56,7 +66,7 @@ Add the marketplace from a checkout with `codex plugin marketplace add .`, or fr
 1. Run `codex plugin add lantern-promos@lantern-promos`. `codex plugin list` shows its source as the repo's root, not `plugins/lantern-promos`.
 2. Run `codex mcp list`. It lists `lantern-promos` at `https://mcp.lanternpromos.com/mcp`.
 3. Start a session with `codex`, which asks you to sign in the first time. Run steps 1 and 2 above. Codex's answer should do the same as Claude's. Allow the tool calls if Codex asks.
-4. Type `$`, pick `lantern-promos:find-codes-and-deals`, and add `allbirds.com`. Codex checks Lantern Promos for codes at that store.
+4. Type `$`. It lists the `lantern-promos:find-codes-and-deals`, `lantern-promos:find-used-and-local-deals` and `lantern-promos:set-deal-alerts` skills. Pick `lantern-promos:find-codes-and-deals`, and add `allbirds.com`. Codex checks Lantern Promos for codes at that store.
 
 ### ChatGPT
 
@@ -64,8 +74,8 @@ Before the plugin is listed, try the server in ChatGPT on the web:
 
 1. At https://chatgpt.com/plugins, select **+**, then **Add custom MCP server**. Name it Lantern Promos, enter `https://mcp.lanternpromos.com/mcp`, and choose **No authentication**. Accept the warning and select **Create as a plugin**.
 2. Install it from your personal plugins. Start a new **Work** chat, type `@`, and pick Lantern Promos.
-3. Run steps 1 and 2 above. This tries the tools only, since a custom server has no skill.
+3. Run steps 1 and 2 above. This tries the tools only, since a custom server has no skills.
 
-To try the whole plugin, skill included, use the ChatGPT desktop app. Add the marketplace with Codex CLI as above, restart the app, open **Plugins**, choose the Lantern Promos marketplace, and install. Run steps 1 and 2 in a new **Work** chat.
+To try the whole plugin, skills included, use the ChatGPT desktop app. Add the marketplace with Codex CLI as above, restart the app, open **Plugins**, choose the Lantern Promos marketplace, and install. Run steps 1 and 2 in a new **Work** chat.
 
 Before submitting to the directory, run the eight review cases in `.codex-plugin/plugin.json` the same way, and record the video the review asks for. Once the plugin is listed, install it from **Plugins** and run steps 1 and 2 in both **Chat** and **Work**, on the web and on a phone.
