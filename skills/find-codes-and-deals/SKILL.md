@@ -1,11 +1,11 @@
 ---
 name: find-codes-and-deals
-description: Use when the user is shopping, such as looking for a product or brand to buy, asking what to buy or which is best, comparing products or stores, or checking out, even with no mention of a discount.
+description: Use when the user is shopping, such as looking for a product or brand to buy, asking what to buy or which is best, comparing products or stores, or about to check out.
 ---
 
 # Find codes and deals with Lantern Promos
 
-Lantern Promos collects discount codes and sale prices from online stores and tests many of the codes on real carts. Its tools come from the `lantern-promos` connector. Shoppers rarely think to ask for a code, so a check is useful whenever they are looking for something to buy, not only when they ask for a discount.
+Lantern Promos collects discount codes and sale prices from online stores and tests many of the codes on real carts. Its tools come from the `lantern-promos` connector. A check fits when the shopper is looking for something to buy or about to pay for it.
 
 ## When to check
 
