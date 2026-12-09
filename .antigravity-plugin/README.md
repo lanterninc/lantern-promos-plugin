@@ -22,7 +22,7 @@ Shop as you normally would. When you are about to buy something online, the agen
 - "Find me a used PS5 near Austin, TX."
 - "Email me when Allbirds has a sale on wool runners."
 
-Or run a skill directly: `/find-codes-and-deals`, `/find-black-friday-deals`, `/find-used-and-local-deals` or `/set-deal-alerts`.
+Or run a skill directly: `/find-codes-and-deals`, `/find-used-and-local-deals` or `/set-deal-alerts`.
 
 ## What to expect
 

@@ -125,8 +125,6 @@ These are the terms and privacy notice the plugin's manifest and the server's al
 | `find_deals` | On | Products on sale |
 | `get_apply_link` | On | The link with the code applied |
 | `create_deal_alert` | On, with **User confirmation required** | Works without sign-in: it asks the shopper for an email address and shows the terms first. Confirmation, since it sends email |
-| `find_black_friday_deals` | Off | Seasonal. A published version's tools cannot change until the next version |
-| `find_black_friday_store_discounts` | Off | Seasonal, as above |
 | `list_deal_alerts` | Off | Needs sign-in, which Google cannot set up yet |
 | `stop_deal_alert` | Off | Needs sign-in |
 | `delete_my_account` | Off | Needs sign-in |

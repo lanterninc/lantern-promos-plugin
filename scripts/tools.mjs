@@ -7,8 +7,6 @@ export const TOOLS = [
   'find_deals',
   'get_apply_link',
   'show_deals',
-  'find_black_friday_store_discounts',
-  'find_black_friday_deals',
   'find_facebook_marketplace_deals',
   'create_deal_alert',
   'list_deal_alerts',

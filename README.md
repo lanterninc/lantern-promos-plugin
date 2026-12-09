@@ -38,7 +38,7 @@ What it does and how to use it: [plugins/lantern-promos/README.md](plugins/lante
 
 | Path | What it holds |
 | --- | --- |
-| `plugins/lantern-promos/` | The plugin: its manifest and icon, the connector, four skills and two commands |
+| `plugins/lantern-promos/` | The plugin: its manifest and icon, the connector, three skills and two commands |
 | `.claude-plugin/marketplace.json` | The marketplace that lists the plugin |
 | `plugin.json`, `mcp.json`, `skills/` | Copies of the plugin's manifest, connector and skills, which Perplexity reads when you import the repo's address. `npm run sync:root` makes them |
 | `gemini-extension.json` | The Gemini CLI extension manifest. Gemini CLI installs the repo's root and loads the skills from `skills/` |

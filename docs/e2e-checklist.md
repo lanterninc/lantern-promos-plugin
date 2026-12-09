@@ -48,7 +48,7 @@ For the Gemini app, see the testing steps in [gemini-connected-app.md](gemini-co
 
 ## Antigravity
 
-Install the plugin from a checkout with `agy plugin install .`, or from the repo with `agy plugin install https://github.com/lanterninc/lantern-promos-plugin`. If it is already installed, run `agy plugin uninstall lantern-promos` first. Run `agy plugin list --json`: it lists `lantern-promos` with the `lantern-promos` server and the `find-codes-and-deals`, `find-black-friday-deals`, `find-used-and-local-deals` and `set-deal-alerts` skills. Then start a session with `agy`, which asks you to sign in with Google the first time:
+Install the plugin from a checkout with `agy plugin install .`, or from the repo with `agy plugin install https://github.com/lanterninc/lantern-promos-plugin`. If it is already installed, run `agy plugin uninstall lantern-promos` first. Run `agy plugin list --json`: it lists `lantern-promos` with the `lantern-promos` server and the `find-codes-and-deals`, `find-used-and-local-deals` and `set-deal-alerts` skills. Then start a session with `agy`, which asks you to sign in with Google the first time:
 
 1. Run steps 1 and 2 above. Antigravity's answer should do the same as Claude's. Antigravity asks before each tool call, so allow it. It names the server `lantern-promos_lantern-promos`.
 2. Run `/find-codes-and-deals allbirds.com`. Antigravity checks Lantern Promos for codes at that store.

@@ -21,7 +21,6 @@ Lantern Promos collects discount codes and sale prices from online stores and te
 | Wants to see or find products, or asks what to buy | `find_deals`, with the kind of item as the product, and the brand and details as attributes |
 | Names a store, or is buying from one | `find_store_coupons` |
 | Has picked an item and wants the codes tested on it, or wants a link with the code applied | `get_apply_link` |
-| Asks about Black Friday, Cyber Monday or Cyber Week | the `find-black-friday-deals` skill |
 | Wants something used or from a local seller | the `find-used-and-local-deals` skill |
 | Wants to hear about future deals, or no code worked | the `set-deal-alerts` skill |
 
