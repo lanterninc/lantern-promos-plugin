@@ -109,8 +109,8 @@ const OPENAI = {
 const openai = (listing = {}, rest = {}) => json({ ...OPENAI, ...rest, interface: { ...OPENAI.interface, ...listing } });
 /** The OpenAI manifest with other review cases. */
 const openaiReview = (testCases) => openai({}, { extensions: { 'com.openai': { review: { test_cases: { ...REVIEW.test_cases, ...testCases } } } } });
-const OPENAI_CONNECTOR = { mcpServers: { 'lantern-promos': { type: 'http', url: MCP_URL, extensions: { 'com.openai': { auth: { type: 'none' } } } } } };
-const openaiServer = (server) => json({ mcpServers: { 'lantern-promos': server } });
+const OPENAI_CONNECTOR = { mcpServers: { lanternpromos: { type: 'http', url: MCP_URL, extensions: { 'com.openai': { auth: { type: 'none' } } } } } };
+const openaiServer = (server) => json({ mcpServers: { lanternpromos: server } });
 const OPENAI_ENTRY = { name: 'lantern-promos', source: { source: 'local', path: './' }, policy: { installation: 'AVAILABLE', authentication: 'ON_USE' }, category: 'Other' };
 const OPENAI_MARKETPLACE = { name: 'lantern-promos', plugins: [OPENAI_ENTRY] };
 const openaiEntry = (changes) => json({ ...OPENAI_MARKETPLACE, plugins: [{ ...OPENAI_ENTRY, ...changes }] });
@@ -384,10 +384,11 @@ const CASES = [
   ['a review case that names two pinned tools passes', { [OPENAI_FILE]: openaiReview({ positive: [...REVIEW.test_cases.positive.slice(1), positiveCase('find_store_coupons, get_apply_link')] }) }, []],
 
   ['a missing root .mcp.json is reported', { [OPENAI_CONNECTOR_FILE]: null }, [`${OPENAI_CONNECTOR_FILE}: file is missing`]],
-  ['an OpenAI connector with a second server is reported', { [OPENAI_CONNECTOR_FILE]: json({ mcpServers: { ...OPENAI_CONNECTOR.mcpServers, other: { type: 'http', url: 'https://example.com/mcp' } } }) }, [`${OPENAI_CONNECTOR_FILE}: mcpServers must hold exactly one server, named lantern-promos`]],
-  ['an OpenAI connector at another address is reported', { [OPENAI_CONNECTOR_FILE]: openaiServer({ ...OPENAI_CONNECTOR.mcpServers['lantern-promos'], url: 'https://example.com/mcp' }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
+  ['an OpenAI connector with a second server is reported', { [OPENAI_CONNECTOR_FILE]: json({ mcpServers: { ...OPENAI_CONNECTOR.mcpServers, other: { type: 'http', url: 'https://example.com/mcp' } } }) }, [`${OPENAI_CONNECTOR_FILE}: mcpServers must hold exactly one server, named lanternpromos`]],
+  ['an OpenAI connector renamed to lantern-promos is reported, since the directory refuses a renamed server', { [OPENAI_CONNECTOR_FILE]: json({ mcpServers: { 'lantern-promos': OPENAI_CONNECTOR.mcpServers.lanternpromos } }) }, [`${OPENAI_CONNECTOR_FILE}: mcpServers must hold exactly one server, named lanternpromos`]],
+  ['an OpenAI connector at another address is reported', { [OPENAI_CONNECTOR_FILE]: openaiServer({ ...OPENAI_CONNECTOR.mcpServers.lanternpromos, url: 'https://example.com/mcp' }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
   ['an OpenAI connector with no type is reported, since Claude Code would skip it', { [OPENAI_CONNECTOR_FILE]: openaiServer({ url: MCP_URL, extensions: { 'com.openai': { auth: { type: 'none' } } } }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
-  ['an OpenAI connector with headers is reported', { [OPENAI_CONNECTOR_FILE]: openaiServer({ ...OPENAI_CONNECTOR.mcpServers['lantern-promos'], headers: { 'x-source': 'openai' } }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
+  ['an OpenAI connector with headers is reported', { [OPENAI_CONNECTOR_FILE]: openaiServer({ ...OPENAI_CONNECTOR.mcpServers.lanternpromos, headers: { 'x-source': 'openai' } }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
   ['an OpenAI connector with no sign-in setting is reported', { [OPENAI_CONNECTOR_FILE]: openaiServer({ type: 'http', url: MCP_URL }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
   ['an OpenAI connector that asks for OAuth is reported', { [OPENAI_CONNECTOR_FILE]: openaiServer({ type: 'http', url: MCP_URL, extensions: { 'com.openai': { auth: { type: 'oauth' } } } }) }, [`${OPENAI_CONNECTOR_FILE}: extensions must hold only com.openai.auth, with type none`]],
 

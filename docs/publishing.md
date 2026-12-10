@@ -123,7 +123,7 @@ ChatGPT also takes a skill on its own, uploaded under **Plugins**, **Skills**. T
 | File | What it holds |
 | --- | --- |
 | `.codex-plugin/plugin.json` | The manifest, with the directory listing and the review cases. Codex reads it ahead of the root `plugin.json`, which is Perplexity's copy of the Claude Code manifest |
-| `.mcp.json` | The connector. `extensions.com.openai.auth` tells the directory there is no sign-in, since search needs none |
+| `.mcp.json` | The connector. `extensions.com.openai.auth` tells the directory there is no sign-in, since search needs none. The server is named `lanternpromos`, not `lantern-promos` like the other apps' connectors: OpenAI's directory created the plugin with that name, and it refuses an upload that adds, removes or renames a server |
 | `.agents/plugins/marketplace.json` | The Codex marketplace. It lists the repo's root as the plugin. Without it, Codex would take `plugins/lantern-promos/` from `.claude-plugin/marketplace.json` |
 | `assets/logo.svg` | The icon and logo, the same file Antigravity uses |
 | `skills/` | The skills, the same root copies the other apps read. OpenAI's skills are the same `SKILL.md` files |
