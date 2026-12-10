@@ -69,6 +69,10 @@ const OPENAI_INSTALLATION = ['AVAILABLE', 'INSTALLED_BY_DEFAULT', 'NOT_AVAILABLE
 const OPENAI_AUTHENTICATION = ['ON_INSTALL', 'ON_USE'];
 // The search tools need no sign-in, so the connector tells OpenAI's directory there is none.
 const OPENAI_CONNECTOR_EXTENSIONS = { 'com.openai': { auth: { type: 'none' } } };
+// OpenAI's directory created the plugin with its server named lanternpromos, and it refuses an upload that adds, removes
+// or renames a server: "Adding, removing, or replacing an MCP server isn't supported for existing plugins" (December 9,
+// 2026). So the OpenAI connector keeps that name, while the other apps' connectors keep MCP_SERVER_KEY.
+const OPENAI_MCP_SERVER_KEY = 'lanternpromos';
 // A tool name in backticks: lower case words joined by underscores, with or without a connector prefix that ends in "__".
 const TOOL_MENTION = /`(?:[A-Za-z0-9_-]+__)?([a-z]+(?:_[a-z]+)+)`/g;
 
@@ -515,11 +519,11 @@ function checkOpenAIConnector(rootDir, problems) {
   const problem = (message) => problems.push({ file, line: 1, message });
   const servers = config.mcpServers !== null && typeof config.mcpServers === 'object' ? config.mcpServers : {};
   const keys = Object.keys(servers);
-  if (keys.length !== 1 || keys[0] !== MCP_SERVER_KEY) {
-    problem(`mcpServers must hold exactly one server, named ${MCP_SERVER_KEY}`);
+  if (keys.length !== 1 || keys[0] !== OPENAI_MCP_SERVER_KEY) {
+    problem(`mcpServers must hold exactly one server, named ${OPENAI_MCP_SERVER_KEY}`);
     return;
   }
-  const server = servers[MCP_SERVER_KEY];
+  const server = servers[OPENAI_MCP_SERVER_KEY];
   const fields = server !== null && typeof server === 'object' ? Object.keys(server).sort().join(',') : '';
   if (fields !== 'extensions,type,url' || server.type !== 'http' || server.url !== MCP_URL) {
     problem(`the server must set only type, to http, url, to ${MCP_URL}, and extensions`);
