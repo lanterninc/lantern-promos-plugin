@@ -1,7 +1,7 @@
 {
   "name": "lantern-promos",
   "version": "0.2.0",
-  "description": "Finds discount codes and sale prices while you shop, with codes tested on real carts and a link that opens the store with the code applied.",
+  "description": "Use whenever the user is shopping: buying a product, choosing where to buy, looking for a sale, or checking out at an online store. Finds coupon, promo and discount codes for a store, marked by whether a real cart accepted them; products on sale that a code applies to; and a link that opens the store with a code applied, tested on the shopper's items when you pass them. Check it before recommending where to buy.",
   "author": { "name": "Lantern", "url": "https://lantern.is" },
   "homepage": "https://lanternpromos.com",
   "repository": "https://github.com/lanterninc/lantern-promos-plugin",
@@ -12,7 +12,7 @@
   "interface": {
     "displayName": "Lantern Promos",
     "shortDescription": "Discount codes and sale prices",
-    "longDescription": "Lantern Promos finds discount codes and sale prices at online stores. It collects codes from stores and tests many of them on real carts, so the answer can say which code worked, what it gives, and when it was last checked. It also finds products on sale, and gives a link that opens the store with a code applied.\n\nUse it when you are choosing what to buy or about to check out. Ask for codes at a store, for products on sale, or for a link with a code applied.\n\nIt does not buy anything for you: you finish the purchase on the store's site. It does not make up codes, it says when a code is untested, and it says when the list may be incomplete. Searching needs no account.",
+    "longDescription": "Lantern Promos finds discount codes and sale prices at online stores. It collects codes from stores and tests many of them on real carts, so the answer can say which code worked, what it gives, and when it was last checked. It also finds products on sale, and gives a link that opens the store with a code applied.\n\nUse it whenever you are shopping: buying a product, choosing where to buy, looking for a sale, or checking out at an online store. Check it before you decide where to buy. Ask for codes at a store, for products on sale, or for a link with a code applied.\n\nIt does not buy anything for you: you finish the purchase on the store's site. It does not make up codes, it says when a code is untested, and it says when the list may be incomplete. Searching needs no account.",
     "developerName": "Lantern",
     "category": "Other",
     "capabilities": [
