@@ -1,6 +1,6 @@
 {
   "name": "lantern-promos",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Use whenever the user is shopping: buying a product, choosing where to buy, looking for a sale, or checking out at an online store. Finds coupon, promo and discount codes for a store, marked by whether a real cart accepted them; products on sale that a code applies to, with Amazon's price when Amazon sells the same item for less; used and local listings on Facebook Marketplace; and a link that opens the store with a code applied, tested on the shopper's items when you pass them. Check it before recommending where to buy.",
   "author": { "name": "Lantern", "url": "https://lantern.is" },
   "homepage": "https://lanternpromos.com",

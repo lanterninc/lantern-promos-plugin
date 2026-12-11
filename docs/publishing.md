@@ -113,7 +113,7 @@ OpenAI uses one plugin format for ChatGPT and Codex, and one public plugin direc
 | Codex and Work in the ChatGPT desktop app | The same marketplace. Restart the app after adding it, then install from **Plugins** | Not tried |
 | ChatGPT on the web, desktop and phone, in Chat and Work | OpenAI's plugin directory, after OpenAI reviews the plugin | Not submitted |
 | A ChatGPT Business, Enterprise or Edu workspace | An admin imports this repo under **Admin**, **Plugins**, **Add**, **Import marketplace** | Not tried |
-| One ChatGPT account, for testing | **Plugins**, **+**, **Add custom MCP server**, with `https://mcp.lanternpromos.com/mcp` and no authentication. This adds the tools without the skills | OpenAI's own test path. Not tried here |
+| One ChatGPT account, for testing | **Plugins**, **+**, **Add custom MCP server**, with `https://mcp.lanternpromos.com/mcp` and the mixed sign-in option, which allows both no sign-in and OAuth. This adds the tools without the skills | OpenAI's own test path. Added with no authentication on December 11, 2026: search worked, and asking for deal alerts failed with "This app does not provide a browser setup URL right now". Not yet tried with mixed sign-in |
 | Codex in VS Code and other editors | None. OpenAI's IDE extension does not load plugins | |
 
 ChatGPT also takes a skill on its own, uploaded under **Plugins**, **Skills**. That is no use here: without the server, the skill has no tools to call.
@@ -123,7 +123,7 @@ ChatGPT also takes a skill on its own, uploaded under **Plugins**, **Skills**. T
 | File | What it holds |
 | --- | --- |
 | `.codex-plugin/plugin.json` | The manifest, with the directory listing and the review cases. Codex reads it ahead of the root `plugin.json`, which is Perplexity's copy of the Claude Code manifest |
-| `.mcp.json` | The connector. `extensions.com.openai.auth` tells the directory there is no sign-in, since search needs none. The server is named `lanternpromos`, not `lantern-promos` like the other apps' connectors: OpenAI's directory created the plugin with that name, and it refuses an upload that adds, removes or renames a server |
+| `.mcp.json` | The connector. `extensions.com.openai.auth` declares mixed sign-in: search needs none, and the deal alert tools need OAuth. ChatGPT never offers sign-in for a server declared with none. `client.mode` is `dcr`, since lanternpromos.com registers clients itself and does not offer client ID metadata documents. Its OAuth discovery gives the endpoints, so the file names none, as OpenAI's guide says. The server is named `lanternpromos`, not `lantern-promos` like the other apps' connectors: OpenAI's directory created the plugin with that name, and it refuses an upload that adds, removes or renames a server |
 | `.agents/plugins/marketplace.json` | The Codex marketplace. It lists the repo's root as the plugin. Without it, Codex would take `plugins/lantern-promos/` from `.claude-plugin/marketplace.json` |
 | `assets/logo.svg` | The icon and logo, the same file Antigravity uses |
 | `skills/` | The skills, the same root copies the other apps read. OpenAI's skills are the same `SKILL.md` files |
@@ -132,7 +132,7 @@ Why this layout: OpenAI's newer layout, Agent Plugins, keeps `plugin.json` and `
 
 Claude Code reads a root `.mcp.json` too, as the repo's own servers. So `.mcp.json` keeps `"type": "http"`, which OpenAI's example leaves out: without it, Claude Code reports the file as invalid. With it, a Claude Code session in this repo asks once whether to use the `lantern-promos` server. `claude plugin validate` still passes.
 
-`npm run validate` checks what the directory needs: the plugin's name and version, a description of up to 1,024 characters, an author, the listing's text within OpenAI's limits, one of its categories, 1 to 3 prompts with no @ mention, https addresses for the website, support, privacy and terms pages, a brand color that reads on white, a square icon of at least 48 pixels in the repo, five positive and three negative review cases that name only pinned tools, no mention of Claude, the connector with only the one fixed address and no sign-in, and a marketplace that lists the root. Bump the manifest's `version` with the plugin's. The directory refuses an update with an unchanged version.
+`npm run validate` checks what the directory needs: the plugin's name and version, a description of up to 1,024 characters, an author, the listing's text within OpenAI's limits, one of its categories, 1 to 3 prompts with no @ mention, https addresses for the website, support, privacy and terms pages, a brand color that reads on white, a square icon of at least 48 pixels in the repo, five positive and three negative review cases that name only pinned tools, no mention of Claude, the connector with only the one fixed address and mixed sign-in with dynamic registration, and a marketplace that lists the root. Bump the manifest's `version` with the plugin's. The directory refuses an update with an unchanged version.
 
 The skills name no other AI product, as OpenAI asks. The commands, `/lantern-promos:codes` and `/lantern-promos:deals`, stay Claude Code only. The skills cover the same requests.
 
@@ -148,8 +148,8 @@ Whoever submits needs **Apps Management Write** in Lantern's OpenAI organization
    ```
 
 3. At https://platform.openai.com/plugins, select **Upload new or existing plugin**, choose the verified developer identity, and upload the ZIP. Fix anything **Metadata & Skills** reports, then upload again.
-4. Under **MCPs**, connect `lantern-promos`. Serve the token the portal shows at `https://mcp.lanternpromos.com/.well-known/openai-apps-challenge`, as plain text, and verify the domain. Wait for the tool scan, fix what it finds on the server, then select **Rescan**.
-5. Under **Review information**, check the review cases imported from the manifest. Run each one in ChatGPT first, as [e2e-checklist.md](e2e-checklist.md#chatgpt) describes. Add a link to a video that shows them, which the manifest leaves out. If `.mcp.json` declares sign-in, also give a reviewer account, as the sign-in decision below says.
+4. Under **MCPs**, connect `lantern-promos`. Serve the token the portal shows at `https://mcp.lanternpromos.com/.well-known/openai-apps-challenge`, as plain text, and verify the domain. If the portal asks you to sign in to scan the server, sign in on lanternpromos.com and select **Connect**. Wait for the tool scan, fix what it finds on the server, then select **Rescan**.
+5. Under **Review information**, check the review cases imported from the manifest. Run each one in ChatGPT first, as [e2e-checklist.md](e2e-checklist.md#chatgpt) describes. Add a link to a video that shows them, which the manifest leaves out. `.mcp.json` declares sign-in, so also give a reviewer account under **Review details**, as the sign-in note below says.
 6. Select **Submit for review** and accept the policy statements. OpenAI emails its decision.
 7. Once approved, select **Publish plugin**. Then add the directory install to this repo's README.
 
@@ -168,12 +168,12 @@ Checked against the live server on December 9, 2026.
 | Streamable HTTP at a public HTTPS address | Yes |
 | The portal's token at `/.well-known/openai-apps-challenge` | A token from an earlier check is there. The portal may show a new one |
 | `readOnlyHint`, `destructiveHint` and `openWorldHint` on every tool | Set on all 12 tools. But `find_store_coupons`, `find_deals`, `get_apply_link` and the two Black Friday tools say `readOnlyHint: false`. OpenAI's guidelines want `true` for tools that only look things up, and its scan flags wrong hints |
-| Sign-in that matches `auth` in `.mcp.json` | Partly. Search needs none. `list_deal_alerts`, `stop_deal_alert` and `delete_my_account` need OAuth, and `create_deal_alert` works with or without it. The OAuth discovery is broken: `https://lanternpromos.com/.well-known/oauth-authorization-server` answers 404 |
+| Sign-in that matches `auth` in `.mcp.json` | Yes, checked December 11, 2026. Search needs none. `list_deal_alerts`, `stop_deal_alert` and `delete_my_account` need OAuth, and `create_deal_alert` works with or without it. `https://lanternpromos.com/.well-known/oauth-authorization-server` names the endpoints and dynamic registration. Signed out, the OAuth tools answer ChatGPT with an error that carries `_meta["mcp/www_authenticate"]` |
 | UI that follows OpenAI's UI guidelines | `find_store_coupons`, `find_black_friday_store_discounts`, `send_offer_feedback` and `show_deals` return UI. If it embeds outside pages, the review asks why |
 
-Two decisions come before review:
+Before review:
 
-- **The sign-in tools.** OpenAI scans every tool the server lists, and its guides describe no way to leave one out, unlike Google's console. It also says not to declare no sign-in for a server that needs it. So either the server stops listing the sign-in tools to OpenAI, or the OAuth discovery gets fixed and `.mcp.json` declares `"type": "mixed"` with `authorizationUrl`, `tokenUrl` and `client.mode`. The review then needs a test account with sample alerts and no two-factor sign-in. The `set-deal-alerts` skill uses these tools, so the first choice also means changing that skill or leaving it out of the ZIP. That skill also asks the shopper for an email address, which OpenAI's review looks at.
+- **Sign-in.** OpenAI scans every tool the server lists, and says not to declare no sign-in for a server that needs it. So `.mcp.json` declares `"type": "mixed"`, now that the OAuth discovery works. The review needs a test account with sample alerts that signs in with no two-factor approval, email code or magic link. The `set-deal-alerts` skill asks the shopper for an email address, which OpenAI's review looks at.
 - **The read-only hints.** Set `readOnlyHint: true` on tools that only look things up. A tool that changes something, such as filling a real cart to test a code, keeps `false`.
 
 ### Listing choices
@@ -189,6 +189,7 @@ Two decisions come before review:
 - Which marketplace a workspace import reads when a repo has both `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json`. Codex CLI reads the first. OpenAI also says an imported plugin with its own server may be marked **Desktop only**.
 - Which ChatGPT plans can install directory plugins or add a custom server. OpenAI's help center says it depends on the plan, workspace, role and region.
 - Whether the token the server already serves belongs to Lantern's OpenAI organization.
+- Whether the portal takes the OAuth endpoints from discovery when `.mcp.json` names none, as OpenAI's guide says. If it asks for them, add `"authorizationUrl": "https://lanternpromos.com/oauth/authorize"` and `"tokenUrl": "https://lanternpromos.com/oauth/token"` beside `client`, and allow them in `npm run validate`.
 - Antigravity CLI and Gemini CLI were not run against the new root files. `agy plugin validate .` may warn about `.mcp.json`, as it does about Perplexity's `mcp.json`.
 
 OpenAI's guides: [Package your plugin](https://developers.openai.com/plugins/build/plugins), [Submit plugins](https://developers.openai.com/plugins/deploy/submission), [Submit your Claude Code plugin to OpenAI](https://developers.openai.com/plugins/guides/submit-claude-plugin), [Plugin guidelines](https://developers.openai.com/plugins/plugin-guidelines), [Remote MCP server review](https://developers.openai.com/plugins/deploy/app-review) and [Submission errors](https://developers.openai.com/plugins/deploy/submission-errors).

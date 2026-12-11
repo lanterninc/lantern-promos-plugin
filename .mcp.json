@@ -5,7 +5,7 @@
       "url": "https://mcp.lanternpromos.com/mcp",
       "extensions": {
         "com.openai": {
-          "auth": { "type": "none" }
+          "auth": { "type": "mixed", "client": { "mode": "dcr" } }
         }
       }
     }
