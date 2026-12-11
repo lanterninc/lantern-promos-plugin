@@ -72,9 +72,10 @@ Add the marketplace from a checkout with `codex plugin marketplace add .`, or fr
 
 Before the plugin is listed, try the server in ChatGPT on the web:
 
-1. At https://chatgpt.com/plugins, select **+**, then **Add custom MCP server**. Name it Lantern Promos, enter `https://mcp.lanternpromos.com/mcp`, and choose **No authentication**. Accept the warning and select **Create as a plugin**.
+1. At https://chatgpt.com/plugins, select **+**, then **Add custom MCP server**. Name it Lantern Promos, enter `https://mcp.lanternpromos.com/mcp`, and choose the mixed sign-in option, which allows both no sign-in and OAuth. Not **No authentication**: with it, ChatGPT never offers sign-in. If it asks how to register the client, choose dynamic registration and leave the client ID and secret empty. Accept the warning and select **Create as a plugin**.
 2. Install it from your personal plugins. Start a new **Work** chat, type `@`, and pick Lantern Promos.
 3. Run steps 1 and 2 above. This tries the tools only, since a custom server has no skills.
+4. Ask: "Show my deal alerts." ChatGPT offers to sign in to Lantern Promos. Sign in on lanternpromos.com and select **Connect**. ChatGPT then calls `list_deal_alerts` and lists your alerts, or says you have none. Then run step 1 again: search still works.
 
 To try the whole plugin, skills included, use the ChatGPT desktop app. Add the marketplace with Codex CLI as above, restart the app, open **Plugins**, choose the Lantern Promos marketplace, and install. Run steps 1 and 2 in a new **Work** chat.
 
