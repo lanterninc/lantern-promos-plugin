@@ -68,9 +68,20 @@ const OPENAI_NEGATIVE_CASES = 3;
 const OPENAI_INSTALLATION = ['AVAILABLE', 'INSTALLED_BY_DEFAULT', 'NOT_AVAILABLE'];
 const OPENAI_AUTHENTICATION = ['ON_INSTALL', 'ON_USE'];
 // Search needs no sign-in and the deal alert tools need OAuth, so the connector declares mixed sign-in. ChatGPT never
-// signs anyone in to a server added with none. The server's OAuth discovery gives the endpoints and offers dynamic client
-// registration, and does not offer client ID metadata documents, so the connector sets only client.mode dcr.
-const OPENAI_CONNECTOR_EXTENSIONS = { 'com.openai': { auth: { type: 'mixed', client: { mode: 'dcr' } } } };
+// signs anyone in to a server added with none. lanternpromos.com offers dynamic client registration, and does not offer
+// client ID metadata documents, so client.mode is dcr. OpenAI wants the three endpoints in the ZIP even though the
+// server's OAuth discovery names them, and reports mcp_auth_incomplete without them.
+const OPENAI_CONNECTOR_EXTENSIONS = {
+  'com.openai': {
+    auth: {
+      type: 'mixed',
+      authorizationUrl: 'https://lanternpromos.com/oauth/authorize',
+      tokenUrl: 'https://lanternpromos.com/oauth/token',
+      registrationUrl: 'https://lanternpromos.com/oauth/register',
+      client: { mode: 'dcr' },
+    },
+  },
+};
 // OpenAI's directory created the plugin with its server named lanternpromos, and it refuses an upload that adds, removes
 // or renames a server: "Adding, removing, or replacing an MCP server isn't supported for existing plugins" (December 9,
 // 2026). So the OpenAI connector keeps that name, while the other apps' connectors keep MCP_SERVER_KEY.
@@ -513,7 +524,7 @@ function checkOpenAIReview(review, problem) {
 /**
  * Checks the connector at the root. type keeps the file valid for Claude Code, which reads a root .mcp.json as the
  * repo's own servers. Codex reads url. The extension tells OpenAI's directory how to sign in: mixed, with dynamic
- * client registration.
+ * client registration and the OAuth endpoints.
  */
 function checkOpenAIConnector(rootDir, problems) {
   const file = '.mcp.json';
@@ -531,7 +542,7 @@ function checkOpenAIConnector(rootDir, problems) {
   if (fields !== 'extensions,type,url' || server.type !== 'http' || server.url !== MCP_URL) {
     problem(`the server must set only type, to http, url, to ${MCP_URL}, and extensions`);
   } else if (!isDeepStrictEqual(server.extensions, OPENAI_CONNECTOR_EXTENSIONS)) {
-    problem('extensions must hold only com.openai.auth, with type mixed and client.mode dcr');
+    problem("extensions must hold only com.openai.auth, with type mixed, client.mode dcr and lanternpromos.com's authorizationUrl, tokenUrl and registrationUrl");
   }
 }
 

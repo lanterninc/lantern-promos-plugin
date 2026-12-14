@@ -5,7 +5,13 @@
       "url": "https://mcp.lanternpromos.com/mcp",
       "extensions": {
         "com.openai": {
-          "auth": { "type": "mixed", "client": { "mode": "dcr" } }
+          "auth": {
+            "type": "mixed",
+            "authorizationUrl": "https://lanternpromos.com/oauth/authorize",
+            "tokenUrl": "https://lanternpromos.com/oauth/token",
+            "registrationUrl": "https://lanternpromos.com/oauth/register",
+            "client": { "mode": "dcr" }
+          }
         }
       }
     }

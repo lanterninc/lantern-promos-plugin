@@ -109,8 +109,17 @@ const OPENAI = {
 const openai = (listing = {}, rest = {}) => json({ ...OPENAI, ...rest, interface: { ...OPENAI.interface, ...listing } });
 /** The OpenAI manifest with other review cases. */
 const openaiReview = (testCases) => openai({}, { extensions: { 'com.openai': { review: { test_cases: { ...REVIEW.test_cases, ...testCases } } } } });
-const OPENAI_CONNECTOR = { mcpServers: { lanternpromos: { type: 'http', url: MCP_URL, extensions: { 'com.openai': { auth: { type: 'mixed', client: { mode: 'dcr' } } } } } } };
+const OPENAI_AUTH = {
+  type: 'mixed',
+  authorizationUrl: 'https://lanternpromos.com/oauth/authorize',
+  tokenUrl: 'https://lanternpromos.com/oauth/token',
+  registrationUrl: 'https://lanternpromos.com/oauth/register',
+  client: { mode: 'dcr' },
+};
+const OPENAI_CONNECTOR = { mcpServers: { lanternpromos: { type: 'http', url: MCP_URL, extensions: { 'com.openai': { auth: OPENAI_AUTH } } } } };
 const openaiServer = (server) => json({ mcpServers: { lanternpromos: server } });
+/** The OpenAI connector with other sign-in settings. */
+const openaiAuth = (auth) => openaiServer({ type: 'http', url: MCP_URL, extensions: { 'com.openai': { auth } } });
 const OPENAI_ENTRY = { name: 'lantern-promos', source: { source: 'local', path: './' }, policy: { installation: 'AVAILABLE', authentication: 'ON_USE' }, category: 'Other' };
 const OPENAI_MARKETPLACE = { name: 'lantern-promos', plugins: [OPENAI_ENTRY] };
 const openaiEntry = (changes) => json({ ...OPENAI_MARKETPLACE, plugins: [{ ...OPENAI_ENTRY, ...changes }] });
@@ -128,6 +137,7 @@ const AG_CONNECTOR_FILE = 'mcp_config.json';
 const LOGO_FILE = 'assets/logo.svg';
 const OPENAI_FILE = '.codex-plugin/plugin.json';
 const OPENAI_CONNECTOR_FILE = '.mcp.json';
+const OPENAI_AUTH_PROBLEM = `${OPENAI_CONNECTOR_FILE}: extensions must hold only com.openai.auth, with type mixed, client.mode dcr and lanternpromos.com's authorizationUrl, tokenUrl and registrationUrl`;
 const OPENAI_MARKETPLACE_FILE = '.agents/plugins/marketplace.json';
 const OPENAI_CATEGORIES = 'Productivity, Creativity, Developer Tools, Business & Operations, Data & Analytics, Communication, Education & Research, Security, Finance, Healthcare, Travel, Entertainment, Other';
 
@@ -390,9 +400,11 @@ const CASES = [
   ['an OpenAI connector with no type is reported, since Claude Code would skip it', { [OPENAI_CONNECTOR_FILE]: openaiServer({ url: MCP_URL, extensions: OPENAI_CONNECTOR.mcpServers.lanternpromos.extensions }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
   ['an OpenAI connector with headers is reported', { [OPENAI_CONNECTOR_FILE]: openaiServer({ ...OPENAI_CONNECTOR.mcpServers.lanternpromos, headers: { 'x-source': 'openai' } }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
   ['an OpenAI connector with no sign-in setting is reported', { [OPENAI_CONNECTOR_FILE]: openaiServer({ type: 'http', url: MCP_URL }) }, [`${OPENAI_CONNECTOR_FILE}: the server must set only type, to http, url, to ${MCP_URL}, and extensions`]],
-  ['an OpenAI connector that declares no sign-in is reported, since ChatGPT would never sign anyone in', { [OPENAI_CONNECTOR_FILE]: openaiServer({ type: 'http', url: MCP_URL, extensions: { 'com.openai': { auth: { type: 'none' } } } }) }, [`${OPENAI_CONNECTOR_FILE}: extensions must hold only com.openai.auth, with type mixed and client.mode dcr`]],
-  ['an OpenAI connector that requires sign-in is reported, since search needs none', { [OPENAI_CONNECTOR_FILE]: openaiServer({ type: 'http', url: MCP_URL, extensions: { 'com.openai': { auth: { type: 'oauth', client: { mode: 'dcr' } } } } }) }, [`${OPENAI_CONNECTOR_FILE}: extensions must hold only com.openai.auth, with type mixed and client.mode dcr`]],
-  ['an OpenAI connector that prefers client metadata documents is reported, since the server does not offer them', { [OPENAI_CONNECTOR_FILE]: openaiServer({ type: 'http', url: MCP_URL, extensions: { 'com.openai': { auth: { type: 'mixed', client: { mode: 'cimd' } } } } }) }, [`${OPENAI_CONNECTOR_FILE}: extensions must hold only com.openai.auth, with type mixed and client.mode dcr`]],
+  ['an OpenAI connector that declares no sign-in is reported, since ChatGPT would never sign anyone in', { [OPENAI_CONNECTOR_FILE]: openaiAuth({ type: 'none' }) }, [OPENAI_AUTH_PROBLEM]],
+  ['an OpenAI connector that requires sign-in is reported, since search needs none', { [OPENAI_CONNECTOR_FILE]: openaiAuth({ ...OPENAI_AUTH, type: 'oauth' }) }, [OPENAI_AUTH_PROBLEM]],
+  ['an OpenAI connector that prefers client metadata documents is reported, since the server does not offer them', { [OPENAI_CONNECTOR_FILE]: openaiAuth({ ...OPENAI_AUTH, client: { mode: 'cimd' } }) }, [OPENAI_AUTH_PROBLEM]],
+  ['an OpenAI connector that leaves the OAuth endpoints to discovery is reported, since OpenAI wants them in the ZIP', { [OPENAI_CONNECTOR_FILE]: openaiAuth({ type: 'mixed', client: { mode: 'dcr' } }) }, [OPENAI_AUTH_PROBLEM]],
+  ['an OpenAI connector with dynamic registration and no registrationUrl is reported', { [OPENAI_CONNECTOR_FILE]: openaiAuth({ ...OPENAI_AUTH, registrationUrl: undefined }) }, [OPENAI_AUTH_PROBLEM]],
 
   ['a missing Codex marketplace is reported', { [OPENAI_MARKETPLACE_FILE]: null }, [`${OPENAI_MARKETPLACE_FILE}: file is missing`]],
   ['a Codex marketplace with no name is reported', { [OPENAI_MARKETPLACE_FILE]: json({ ...OPENAI_MARKETPLACE, name: undefined }) }, [`${OPENAI_MARKETPLACE_FILE}: name is missing`]],
