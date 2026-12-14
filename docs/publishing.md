@@ -22,6 +22,8 @@ Submit at https://claude.ai/directory/manage as a **Plugin bundle**: source `lan
 - One submission is allowed per repo and folder, so later versions update this one.
 - The listing is read from `plugins/lantern-promos/.claude-plugin/plugin.json` (`displayName`, `description`, `privacyPolicyUrl`), the `icon.png` beside it, and `plugins/lantern-promos/README.md`.
 - The directory refuses a connector address it cannot read for certain, such as one with a variable in it. `npm run validate` fails on anything but the one fixed address.
+- Keep every link in the listing on lanternpromos.com. Review flagged links to lantern.is beside a lanternpromos.com homepage. lanternpromos.com/privacy carries the same notice as lantern.is/shopper-privacy. `npm run validate` checks the author and privacy links.
+- The README needs an "Example prompts" section with at least three prompts that work, which Anthropic's [Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) asks for. `npm run validate` counts them. Try each one before a release.
 - Bump `version` in `plugin.json` for every listing update.
 - Once the plugin is listed, change the "Using Claude on the web, desktop or phone?" paragraph in the listing README to the directory install.
 

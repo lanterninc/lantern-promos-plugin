@@ -26,6 +26,8 @@ const DASH_ENTITIES = [
 const MAX_SKILL_DESCRIPTION = 200;
 // The Claude directory's limits for a listing.
 const MIN_README_WORDS = 40;
+// Anthropic's Software Directory Policy asks for at least three working example prompts. The README is the listing's text.
+const MIN_EXAMPLE_PROMPTS = 3;
 const ICON_MIN = 512;
 const ICON_MAX = 2048;
 const ICON_MAX_BYTES = 2 * 1024 * 1024;
@@ -221,6 +223,13 @@ function checkManifest(rootDir, plugin, problems) {
   }
   for (const key of ['homepage', 'privacyPolicyUrl']) {
     if (!isHttps(manifest[key])) problem(`${key} must be an https address`);
+  }
+  // Claude's directory review flagged a listing whose links were on lantern.is while its homepage was lanternpromos.com.
+  if (isHttps(manifest.homepage)) {
+    const { host } = new URL(manifest.homepage);
+    for (const [key, value] of [['author.url', manifest.author?.url], ['privacyPolicyUrl', manifest.privacyPolicyUrl]]) {
+      if (isHttps(value) && new URL(value).host !== host) problem(`${key} must be on the homepage's domain, ${host}`);
+    }
   }
   // Claude Code also loads connectors declared in the manifest, where checkConnector would never see them.
   if (manifest.mcpServers !== undefined) problem('mcpServers must not be set here, the connector lives in .mcp.json');
@@ -590,9 +599,16 @@ function checkListingReadme(rootDir, plugin, problems) {
     problems.push({ file, line: 0, message: 'file is missing' });
     return;
   }
-  const words = readFileSync(path, 'utf8').split(/\s+/).filter((word) => /[A-Za-z0-9]/.test(word));
+  const text = readFileSync(path, 'utf8');
+  const words = text.split(/\s+/).filter((word) => /[A-Za-z0-9]/.test(word));
   if (words.length < MIN_README_WORDS) {
     problems.push({ file, line: 1, message: `needs at least ${MIN_README_WORDS} words, found ${words.length}` });
+    return;
+  }
+  const section = text.split(/^## /m).find((part) => part.startsWith('Example prompts\n')) ?? '';
+  const prompts = section.match(/"[^"\n]+"/g) ?? [];
+  if (prompts.length < MIN_EXAMPLE_PROMPTS) {
+    problems.push({ file, line: 1, message: `needs an "Example prompts" section with at least ${MIN_EXAMPLE_PROMPTS} quoted prompts, found ${prompts.length}` });
   }
 }
 
