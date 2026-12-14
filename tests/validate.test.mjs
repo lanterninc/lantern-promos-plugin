@@ -263,6 +263,8 @@ const CASES = [
   ['a skill description over 200 characters is reported', { [SKILL_FILE]: skill('find-things', `Use when ${'x'.repeat(200)}`) }, [`${SKILL_FILE}: description exceeds 200 characters`]],
   ['a skill with no description is reported', { [SKILL_FILE]: `---\nname: find-things\n---\n\n# Title\n\n${ALL_TOOLS}\n` }, [`${SKILL_FILE}: missing description`]],
   ['a quoted skill description may hold a colon and a space', { [SKILL_FILE]: skill('find-things', '"Use when shopping online: buying things."') }, []],
+  ['a skill link to lantern.is is reported, because the listing is on another domain', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.', `Show the Terms (https://lantern.is/shopper-terms). ${ALL_TOOLS}`) }, [`${SKILL_FILE}: links to lantern.is, use lanternpromos.com like the rest of the listing`]],
+  ['a skill link to lanternpromos.com passes', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.', `Show the Terms (https://lanternpromos.com/terms). ${ALL_TOOLS}`) }, []],
   ['a skill saved with Windows line endings is read like any other', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.').replaceAll('\n', '\r\n') }, []],
 
   ['a command with no frontmatter is reported', { [COMMAND_FILE]: 'Call `find_deals`.\n' }, [`${COMMAND_FILE}: missing frontmatter`]],

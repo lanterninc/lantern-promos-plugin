@@ -113,7 +113,7 @@ OpenAI uses one plugin format for ChatGPT and Codex, and one public plugin direc
 | --- | --- | --- |
 | Codex CLI | `codex plugin marketplace add lanterninc/lantern-promos-plugin`, then `codex plugin add lantern-promos@lantern-promos` | Works. Tried from a checkout with Codex CLI 0.160.1: the three skills and the server load |
 | Codex and Work in the ChatGPT desktop app | The same marketplace. Restart the app after adding it, then install from **Plugins** | Not tried |
-| ChatGPT on the web, desktop and phone, in Chat and Work | OpenAI's plugin directory, after OpenAI reviews the plugin | Not submitted |
+| ChatGPT on the web, desktop and phone, in Chat and Work | OpenAI's plugin directory, after OpenAI reviews the plugin | Published, version 0.2.3 on December 14, 2026. Sign-in does not open there: OpenAI still has the listing saved with no authentication, see [Sign-in on the published plugin](#sign-in-on-the-published-plugin) |
 | A ChatGPT Business, Enterprise or Edu workspace | An admin imports this repo under **Admin**, **Plugins**, **Add**, **Import marketplace** | Not tried |
 | One ChatGPT account, for testing | **Plugins**, **+**, **Add custom MCP server**, with `https://mcp.lanternpromos.com/mcp` and the mixed sign-in option, which allows both no sign-in and OAuth. This adds the tools without the skills | OpenAI's own test path. Added with no authentication on December 11, 2026: search worked, and asking for deal alerts failed with "This app does not provide a browser setup URL right now". Not yet tried with mixed sign-in |
 | Codex in VS Code and other editors | None. OpenAI's IDE extension does not load plugins | |
@@ -150,7 +150,7 @@ Whoever submits needs **Apps Management Write** in Lantern's OpenAI organization
    ```
 
 3. At https://platform.openai.com/plugins, select **Upload new or existing plugin**, choose the verified developer identity, and upload the ZIP. Fix anything **Metadata & Skills** reports, then upload again.
-4. Under **MCPs**, open `lanternpromos` and check that **Authentication** shows mixed sign-in, not none, before you connect or submit. If it shows none, the ZIP is an old one (0.2.0 declared none) or the portal kept the earlier setting: check `.mcp.json` inside the ZIP, then use **Reconnect** and enter the same values as the file. Serve the token the portal shows at `https://mcp.lanternpromos.com/.well-known/openai-apps-challenge`, as plain text, and verify the domain. If the portal asks you to sign in to scan the server, sign in on lanternpromos.com and select **Connect**. Wait for the tool scan, fix what it finds on the server, then select **Rescan**.
+4. Under **MCPs**, open `lanternpromos` and check that **Authentication** shows mixed sign-in, not none, before you connect or submit. The page may show only a check mark, whose label for screen readers names the setting. If a new plugin shows none, the ZIP is an old one (0.2.0 declared none): check `.mcp.json` inside it. If the published plugin shows none, neither a new ZIP nor **Reconnect** changes it, see [Sign-in on the published plugin](#sign-in-on-the-published-plugin). Serve the token the portal shows at `https://mcp.lanternpromos.com/.well-known/openai-apps-challenge`, as plain text, and verify the domain. If the portal asks you to sign in to scan the server, sign in on lanternpromos.com and select **Connect**. Wait for the tool scan, fix what it finds on the server, then select **Rescan**.
 5. Under **Review information**, check the review cases imported from the manifest. Run each one in ChatGPT first, as [e2e-checklist.md](e2e-checklist.md#chatgpt) describes. Add a link to a video that shows them, which the manifest leaves out. `.mcp.json` declares sign-in, so also give a reviewer account under **Review details**, as the sign-in note below says.
 6. Select **Submit for review** and accept the policy statements. OpenAI emails its decision.
 7. Once approved, select **Publish plugin**. Then add the directory install to this repo's README.
@@ -160,6 +160,19 @@ After that:
 - **Server changes.** OpenAI scans the server daily and takes tool changes that pass its checks, with no new ZIP. **Rescan** checks sooner. A new tool stays off until it passes.
 - **Package changes.** The listing, the review cases and the skills change only with a new ZIP and a new `version`, which OpenAI reviews again.
 - **The address.** The portal cannot change a published plugin's server address. That takes OpenAI support.
+
+### Sign-in on the published plugin
+
+OpenAI saves how a plugin signs in when the plugin is first connected, and later versions do not change it. Ours was saved with no authentication. On December 14, 2026 we tried both ways the portal offers:
+
+- **A new ZIP.** Version 0.2.3 declares mixed sign-in with its three OAuth addresses. It was approved and published, and the portal still says "No authentication required".
+- **Reconnect.** It scanned the tools again, and recorded OAuth on the four alert and account tools, but kept the saved setting.
+
+So in ChatGPT, **Connect** fails with "This app does not provide a browser setup URL right now", and ChatGPT never reaches our sign-in pages. The sign-in itself works: another assistant completed it on December 11, 2026. Other developers report the same problem, with no confirmed fix, in [1410945](https://community.openai.com/t/impossible-to-change-auth-on-a-published-plugin-no-authentication-mixed/1410945) and [1409839](https://community.openai.com/t/published-plugin-stuck-on-legacy-oauth-after-provider-migration-no-working-update-path-and-repeated-support-loops/1409839).
+
+- **What to do.** Ask OpenAI support to change the saved setting to mixed, in the chat at https://help.openai.com. Give the plugin's id from the portal address and link the two topics.
+- **The way around it.** One of those developers reports that a new plugin made from the same file gets mixed sign-in. That means a new review and a new listing address, and people who installed the old one do not move over.
+- **Until then.** Searching and setting an alert by email need no sign-in. To see or stop alerts, shoppers use the link in their newest alert email.
 
 ### The server
 

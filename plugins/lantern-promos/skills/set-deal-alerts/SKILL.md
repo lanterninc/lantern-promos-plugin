@@ -23,7 +23,7 @@ Offer once per item. If the shopper says no, do not offer again for it. Set an a
 ## Setting one
 
 1. Work out what to watch from the conversation: the store, the product words, and details such as colour, size, the smallest percentage off, or the highest price in US dollars. Size is not checked yet, so say so if they give one.
-2. Most shoppers are not signed in to Lantern Promos. Unless an answer in this conversation showed they are, ask for the email address the alerts should go to, and show the Terms (https://lantern.is/shopper-terms) and Privacy notice (https://lantern.is/shopper-privacy), before you call `create_deal_alert`. Wait until they give the address and say they agree to both. Giving an address is not agreeing, so ask for both.
+2. Most shoppers are not signed in to Lantern Promos. Unless an answer in this conversation showed they are, ask for the email address the alerts should go to, and show the Terms (https://lanternpromos.com/terms) and Privacy notice (https://lanternpromos.com/privacy), before you call `create_deal_alert`. Wait until they give the address and say they agree to both. Giving an address is not agreeing, so ask for both.
 3. Say you are setting the alert with Lantern Promos, then call `create_deal_alert`. Send an email address only when step 2 applies, and only the one the shopper gave you.
 4. Tell the shopper what it watches, when it ends, and that Lantern Promos will email them. If a store name was unclear and the answer suggests stores, ask which one they mean. If the answer gives a link to turn alert emails back on, pass it on.
 
