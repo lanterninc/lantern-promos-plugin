@@ -1,8 +1,8 @@
 {
   "name": "lantern-promos",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Use whenever the user is shopping: buying a product, choosing where to buy, looking for a sale, or checking out at an online store. Finds coupon, promo and discount codes for a store, marked by whether a real cart accepted them; products on sale that a code applies to, with Amazon's price when Amazon sells the same item for less; used and local listings on Facebook Marketplace; and a link that opens the store with a code applied, tested on the shopper's items when you pass them. Check it before recommending where to buy.",
-  "author": { "name": "Lantern", "url": "https://lantern.is" },
+  "author": { "name": "Lantern", "url": "https://lanternpromos.com" },
   "homepage": "https://lanternpromos.com",
   "repository": "https://github.com/lanterninc/lantern-promos-plugin",
   "license": "MIT",
@@ -24,8 +24,8 @@
     ],
     "websiteURL": "https://lanternpromos.com",
     "supportURL": "https://lantern.is/contact",
-    "privacyPolicyURL": "https://lantern.is/shopper-privacy",
-    "termsOfServiceURL": "https://lantern.is/shopper-terms",
+    "privacyPolicyURL": "https://lanternpromos.com/privacy",
+    "termsOfServiceURL": "https://lanternpromos.com/terms",
     "defaultPrompt": [
       "Is there a discount code for allbirds.com?",
       "Find running shoes on sale under $100",
