@@ -2,7 +2,15 @@
 
 Lantern Promos finds discount codes and sale prices while you shop with Claude. It collects codes from online stores and tests many of them on real carts, so Claude can tell you which code worked, what it gives, and open the store with it applied.
 
-It is free and needs no account.
+Searching is free and needs no account.
+
+## Example prompts
+
+- "Is there a discount code that works at allbirds.com?" Claude lists the codes Lantern Promos has for the store, what each one gives, and whether a real cart accepted it.
+- "Find me a deal on running shoes." Claude lists running shoes on sale, with prices, store links and any code that applies.
+- "Give me a link to allbirds.com with the best code applied." Claude gives a link that opens the store with the code applied, so you can finish the purchase there.
+- "Find me a used PS5 near Austin, TX." Claude lists Facebook Marketplace listings near that place, cheapest first.
+- "Email me when Allbirds has a sale on wool runners." Claude asks for your email address, shows you the terms, and sets a deal alert.
 
 ## Install
 
@@ -19,19 +27,13 @@ claude plugin marketplace add lanterninc/lantern-promos-plugin
 /plugin install lantern-promos
 ```
 
-The plugin connects Claude to `https://mcp.lanternpromos.com/mcp`. There is nothing to sign in to.
+The plugin connects Claude to `https://mcp.lanternpromos.com/mcp`. Searching needs no sign-in. You sign in to Lantern Promos only to see or stop your deal alerts, or to delete your account.
 
 Using Claude on the web, desktop or phone? Add Lantern Promos as a connector with the link at https://lanternpromos.com/#claude.
 
 ## Use it
 
-Shop as you normally would. When you are about to buy something online, Claude checks Lantern Promos for a code. You can also ask:
-
-- "Is there a code that works at allbirds.com?"
-- "Find me a deal on running shoes."
-- "Test the codes on these and give me the link."
-- "Find me a used PS5 near Austin, TX."
-- "Email me when Allbirds has a sale on wool runners."
+Shop as you normally would. When you are about to buy something online, Claude checks Lantern Promos for a code. You can also ask, as in the example prompts above, or use a command in Claude Code:
 
 | Command | What it does |
 | --- | --- |
@@ -48,6 +50,6 @@ Shop as you normally would. When you are about to buy something online, Claude c
 
 ## Privacy
 
-Claude sends Lantern Promos the store or product you ask about and, when you ask it to test a code, the items you picked. For a Facebook Marketplace search it sends the ZIP code or city you give, and for a deal alert, the email address you give. How Lantern handles that: https://lantern.is/shopper-privacy
+Claude sends Lantern Promos the store or product you ask about and, when you ask it to test a code, the items you picked. For a Facebook Marketplace search it sends the ZIP code or city you give, and for a deal alert, the email address you give. How Lantern handles that: https://lanternpromos.com/privacy
 
-Made by [Lantern](https://lantern.is). MIT License.
+Made by Lantern, the company behind [Lantern Promos](https://lanternpromos.com). MIT License.

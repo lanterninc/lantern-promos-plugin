@@ -1,7 +1,7 @@
 {
   "name": "lantern-promos",
   "description": "Lantern Promos for Claude: discount codes and sale prices while you shop.",
-  "owner": { "name": "Lantern", "url": "https://lantern.is" },
+  "owner": { "name": "Lantern", "url": "https://lanternpromos.com" },
   "plugins": [
     {
       "name": "lantern-promos",

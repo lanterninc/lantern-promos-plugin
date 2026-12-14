@@ -40,7 +40,9 @@ function pngHeader(width, height) {
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const skill = (name, description, body = ALL_TOOLS) => `---\nname: ${name}\ndescription: ${description}\n---\n\n# Title\n\n${body}\n`;
 const command = (body) => `---\ndescription: "Find deals. Usage: /lantern-promos:deals <product>"\n---\n\n${body}\n`;
-const README = `${Array.from({ length: 40 }, (_, index) => `word${index}`).join(' ')}\n`;
+const WORDS = `${Array.from({ length: 40 }, (_, index) => `word${index}`).join(' ')}\n`;
+const EXAMPLES = '\n## Example prompts\n\n- "Prompt one?"\n- "Prompt two."\n- "Prompt three."\n';
+const README = `${WORDS}${EXAMPLES}`;
 const MARKETPLACE = {
   name: 'lantern-promos',
   description: 'A marketplace.',
@@ -52,9 +54,9 @@ const MANIFEST = {
   displayName: 'Lantern Promos',
   description: 'A plugin.',
   version: '0.1.0',
-  author: { name: 'Lantern', url: 'https://lantern.is' },
+  author: { name: 'Lantern', url: 'https://lanternpromos.com' },
   homepage: 'https://lanternpromos.com',
-  privacyPolicyUrl: 'https://lantern.is/shopper-privacy',
+  privacyPolicyUrl: 'https://lanternpromos.com/privacy',
   license: 'MIT',
 };
 const CONNECTOR = { mcpServers: { 'lantern-promos': { type: 'http', url: MCP_URL } } };
@@ -224,7 +226,9 @@ const CASES = [
   ['a privacy link that is not https is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, privacyPolicyUrl: 'http://lantern.is/shopper-privacy' }) }, [`${MANIFEST_FILE}: privacyPolicyUrl must be an https address`]],
   ['a manifest with no description is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, description: undefined }) }, [`${MANIFEST_FILE}: description is missing`]],
   ['a manifest with no license is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, license: undefined }) }, [`${MANIFEST_FILE}: license is missing`]],
-  ['a manifest with no author name is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, author: { url: 'https://lantern.is' } }) }, [`${MANIFEST_FILE}: author.name is missing`]],
+  ['a privacy link on another domain than the homepage is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, privacyPolicyUrl: 'https://lantern.is/shopper-privacy' }) }, [`${MANIFEST_FILE}: privacyPolicyUrl must be on the homepage's domain, lanternpromos.com`]],
+  ['an author address on another domain than the homepage is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, author: { name: 'Lantern', url: 'https://lantern.is' } }) }, [`${MANIFEST_FILE}: author.url must be on the homepage's domain, lanternpromos.com`]],
+  ['a manifest with no author name is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, author: { url: 'https://lanternpromos.com' } }) }, [`${MANIFEST_FILE}: author.name is missing`]],
   ['a homepage that is not https is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, homepage: 'http://lanternpromos.com' }) }, [`${MANIFEST_FILE}: homepage must be an https address`]],
   ['a connector declared in the manifest is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, mcpServers: { other: { type: 'http', url: 'https://example.com/mcp' } } }) }, [`${MANIFEST_FILE}: mcpServers must not be set here, the connector lives in .mcp.json`]],
   ['a description over Perplexity\'s 1024 characters is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, description: 'x'.repeat(1025) }) }, [`${MANIFEST_FILE}: description exceeds 1024 characters, the most Perplexity accepts`]],
@@ -243,6 +247,9 @@ const CASES = [
   ['an icon of 2 MB or more is reported', { [ICON_FILE]: Buffer.concat([pngHeader(1024, 1024), Buffer.alloc(2 * 1024 * 1024)]) }, [`${ICON_FILE}: must be under 2 MB`]],
 
   ['a listing README under 40 words is reported', { [README_FILE]: 'Too short.\n' }, [`${README_FILE}: needs at least 40 words, found 2`]],
+  ['a listing README with two example prompts is reported', { [README_FILE]: `${WORDS}${EXAMPLES.replace('- "Prompt three."\n', '')}` }, [`${README_FILE}: needs an "Example prompts" section with at least 3 quoted prompts, found 2`]],
+  ['a listing README with no example prompts section is reported', { [README_FILE]: WORDS }, [`${README_FILE}: needs an "Example prompts" section with at least 3 quoted prompts, found 0`]],
+  ['quoted text outside the example prompts section does not count', { [README_FILE]: `${WORDS}\n## Example prompts\n\n- "One."\n\n## Other\n\n- "Two."\n- "Three."\n` }, [`${README_FILE}: needs an "Example prompts" section with at least 3 quoted prompts, found 1`]],
   ['a missing listing README is reported', { [README_FILE]: null }, [`${README_FILE}: file is missing`]],
 
   ['a skill folder with no SKILL.md is reported, and its tools count as unnamed', { [SKILL_FILE]: null, [`${PLUGIN}/skills/find-things/notes.md`]: 'x\n' }, [
@@ -429,7 +436,7 @@ for (const [name, changes, expected] of CASES) {
 }
 
 test('a problem carries the line it was found on', () => {
-  const root = makeRepo({ [README_FILE]: `${README}A line ${EM} with a dash.\n` });
+  const root = makeRepo({ [README_FILE]: `${WORDS}A line ${EM} with a dash.\n${EXAMPLES}` });
   assert.deepEqual(validate(root), [{ file: README_FILE, line: 2, message: 'em dash (U+2014)' }]);
 });
 
