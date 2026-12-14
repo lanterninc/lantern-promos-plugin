@@ -462,6 +462,14 @@ function checkOpenAIManifest(rootDir, plugin, problems) {
   for (const [key, value] of [['author.url', manifest.author?.url], ['homepage', manifest.homepage]]) {
     if (!isHttps(value)) problem(`${key} must be an https address`);
   }
+  // One domain across the listing, as Claude's review asked. Support stays out: the contact page is only on lantern.is.
+  if (isHttps(manifest.homepage)) {
+    const { host } = new URL(manifest.homepage);
+    const listing = manifest.interface;
+    for (const [key, value] of [['author.url', manifest.author?.url], ['interface.privacyPolicyURL', listing?.privacyPolicyURL], ['interface.termsOfServiceURL', listing?.termsOfServiceURL]]) {
+      if (isHttps(value) && new URL(value).host !== host) problem(`${key} must be on the homepage's domain, ${host}`);
+    }
+  }
   // OpenAI accepts only these: the root skills/ folder and the root .mcp.json.
   if (manifest.skills !== './skills/') problem('skills must be ./skills/');
   if (manifest.mcpServers !== './.mcp.json') problem('mcpServers must be ./.mcp.json');
