@@ -26,6 +26,7 @@ const DASH_ENTITIES = [
 const MAX_SKILL_DESCRIPTION = 200;
 // The Claude directory's limits for a listing.
 const MIN_README_WORDS = 40;
+const LANTERN_IS_LINK = /https?:\/\/(?:[\w-]+\.)*lantern\.is\b/i;
 // Anthropic's Software Directory Policy asks for at least three working example prompts. The README is the listing's text.
 const MIN_EXAMPLE_PROMPTS = 3;
 const ICON_MIN = 512;
@@ -653,6 +654,13 @@ function checkWording(rootDir, plugin, problems) {
     });
   };
 
+  // Claude's directory review flagged links on lantern.is in a lanternpromos.com listing. The skills are part of that listing.
+  const checkLinks = (file, lines) => {
+    lines.forEach((content, index) => {
+      if (LANTERN_IS_LINK.test(content)) problems.push({ file, line: index + 1, message: 'links to lantern.is, use lanternpromos.com like the rest of the listing' });
+    });
+  };
+
   const skillsDir = join(plugin.dir, 'skills');
   const skillFolders = existsSync(skillsDir) ? readdirSync(skillsDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()) : [];
   for (const entry of skillFolders) {
@@ -665,6 +673,7 @@ function checkWording(rootDir, plugin, problems) {
     const lines = splitLines(readFileSync(path, 'utf8'));
     checkSkill(file, entry.name, lines, problems);
     checkTools(file, lines, true);
+    checkLinks(file, lines);
   }
 
   const commandsDir = join(plugin.dir, 'commands');
