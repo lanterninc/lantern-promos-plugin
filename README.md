@@ -74,4 +74,8 @@ claude --plugin-dir ./plugins/lantern-promos   # try the plugin without installi
 
 Publishing steps are in [docs/publishing.md](docs/publishing.md). Issues and pull requests are welcome.
 
-Maintained by [Lantern](https://lantern.is). Licensed under the [MIT License](LICENSE).
+## Affiliate commissions
+
+Some links Lantern Promos gives you can be affiliate links. If you buy through one, Lantern Promos may earn a commission. It does not change the price you pay.
+
+Lantern Promos is run by Lantern Technologies, Inc. Licensed under the [MIT License](LICENSE).

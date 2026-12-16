@@ -29,6 +29,10 @@ const MIN_README_WORDS = 40;
 const LANTERN_IS_LINK = /https?:\/\/(?:[\w-]+\.)*lantern\.is\b/i;
 // Anthropic's Software Directory Policy asks for at least three working example prompts. The README is the listing's text.
 const MIN_EXAMPLE_PROMPTS = 3;
+// Claude's directory review refused the publisher name "Lantern": another listing, at asklantern.com, has that name.
+const TAKEN_DIRECTORY_NAME = /^lantern$/i;
+// Claude's directory review asks the README to say when links can earn a commission, which affiliate links can.
+const COMMISSION_SECTION = 'Affiliate commissions';
 const ICON_MIN = 512;
 const ICON_MAX = 2048;
 const ICON_MAX_BYTES = 2 * 1024 * 1024;
@@ -184,6 +188,7 @@ function checkMarketplace(rootDir, problems) {
     if (!isText(marketplace[key])) problem(`${key} is missing`);
   }
   if (!isText(marketplace.owner?.name)) problem('owner.name is missing');
+  else if (TAKEN_DIRECTORY_NAME.test(marketplace.owner.name.trim())) problem('owner.name must not be only "Lantern", the name of another listing in Claude\'s directory');
   if (!isHttps(marketplace.owner?.url)) problem('owner.url must be an https address');
   if (!Array.isArray(marketplace.plugins) || marketplace.plugins.length === 0) {
     problem('plugins is empty');
@@ -219,6 +224,7 @@ function checkManifest(rootDir, plugin, problems) {
   }
   if (isText(manifest.name) && manifest.name !== plugin.name) problem('name must equal the marketplace entry name');
   if (!isText(manifest.author?.name)) problem('author.name is missing');
+  else if (TAKEN_DIRECTORY_NAME.test(manifest.author.name.trim())) problem('author.name must not be only "Lantern", the name of another listing in Claude\'s directory');
   if (typeof manifest.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(manifest.version)) {
     problem('version must be three numbers, for example 0.1.0');
   }
@@ -618,6 +624,10 @@ function checkListingReadme(rootDir, plugin, problems) {
   const prompts = section.match(/"[^"\n]+"/g) ?? [];
   if (prompts.length < MIN_EXAMPLE_PROMPTS) {
     problems.push({ file, line: 1, message: `needs an "Example prompts" section with at least ${MIN_EXAMPLE_PROMPTS} quoted prompts, found ${prompts.length}` });
+  }
+  const commissions = text.split(/^## /m).find((part) => part.startsWith(`${COMMISSION_SECTION}\n`)) ?? '';
+  if (!/\bcommission\b/i.test(commissions.slice(COMMISSION_SECTION.length))) {
+    problems.push({ file, line: 1, message: `needs an "${COMMISSION_SECTION}" section that says links can earn a commission` });
   }
 }
 

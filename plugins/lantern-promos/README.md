@@ -45,11 +45,15 @@ Shop as you normally would. When you are about to buy something online, Claude c
 - Claude tells you whether a real cart accepted a code and when it was last checked. An untested code is called untested.
 - Claude gives you a link that opens the store with the code applied. You complete the purchase yourself.
 - Facebook Marketplace listings come with their price, place and link. Lantern Promos has not checked them or their sellers.
-- Before it sets a deal alert, Claude asks for your email address and shows you Lantern's terms and privacy notice. Seeing or stopping your alerts, or deleting your account, happens after you sign in to Lantern Promos.
+- Before it sets a deal alert, Claude asks for your email address and shows you Lantern Promos' terms and privacy notice. Seeing or stopping your alerts, or deleting your account, happens after you sign in to Lantern Promos.
 - Claude does not make up codes, and it says when the list may be incomplete.
 
 ## Privacy
 
-Claude sends Lantern Promos the store or product you ask about and, when you ask it to test a code, the items you picked. For a Facebook Marketplace search it sends the ZIP code or city you give, and for a deal alert, the email address you give. How Lantern handles that: https://lanternpromos.com/privacy
+Claude sends Lantern Promos the store or product you ask about and, when you ask it to test a code, the items you picked. For a Facebook Marketplace search it sends the ZIP code or city you give, and for a deal alert, the email address you give. How Lantern Promos handles that: https://lanternpromos.com/privacy
 
-Made by Lantern, the company behind [Lantern Promos](https://lanternpromos.com). MIT License.
+## Affiliate commissions
+
+Some links Lantern Promos gives you can be affiliate links. If you buy through one, Lantern Promos may earn a commission. It does not change the price you pay.
+
+Lantern Promos is run by Lantern Technologies, Inc. MIT License.
