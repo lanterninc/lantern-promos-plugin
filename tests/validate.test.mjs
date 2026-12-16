@@ -42,11 +42,12 @@ const skill = (name, description, body = ALL_TOOLS) => `---\nname: ${name}\ndesc
 const command = (body) => `---\ndescription: "Find deals. Usage: /lantern-promos:deals <product>"\n---\n\n${body}\n`;
 const WORDS = `${Array.from({ length: 40 }, (_, index) => `word${index}`).join(' ')}\n`;
 const EXAMPLES = '\n## Example prompts\n\n- "Prompt one?"\n- "Prompt two."\n- "Prompt three."\n';
-const README = `${WORDS}${EXAMPLES}`;
+const COMMISSIONS = '\n## Affiliate commissions\n\nSome links can earn a commission.\n';
+const README = `${WORDS}${EXAMPLES}${COMMISSIONS}`;
 const MARKETPLACE = {
   name: 'lantern-promos',
   description: 'A marketplace.',
-  owner: { name: 'Lantern', url: 'https://lantern.is' },
+  owner: { name: 'Lantern Promos', url: 'https://lantern.is' },
   plugins: [{ name: 'lantern-promos', source: `./${PLUGIN}`, description: 'A plugin.' }],
 };
 const MANIFEST = {
@@ -54,7 +55,7 @@ const MANIFEST = {
   displayName: 'Lantern Promos',
   description: 'A plugin.',
   version: '0.1.0',
-  author: { name: 'Lantern', url: 'https://lanternpromos.com' },
+  author: { name: 'Lantern Promos', url: 'https://lanternpromos.com' },
   homepage: 'https://lanternpromos.com',
   privacyPolicyUrl: 'https://lanternpromos.com/privacy',
   license: 'MIT',
@@ -211,10 +212,11 @@ const CASES = [
 
   ['a missing marketplace is reported', { [MARKETPLACE_FILE]: null }, [`${MARKETPLACE_FILE}: file is missing`]],
   ['a marketplace that is not valid JSON is a problem, not a crash', { [MARKETPLACE_FILE]: '{ "name": ' }, [`${MARKETPLACE_FILE}: not a valid JSON object`]],
-  ['a marketplace with no owner address is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, owner: { name: 'Lantern' } }) }, [`${MARKETPLACE_FILE}: owner.url must be an https address`]],
+  ['a marketplace with no owner address is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, owner: { name: 'Lantern Promos' } }) }, [`${MARKETPLACE_FILE}: owner.url must be an https address`]],
   ['a marketplace with no name is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, name: undefined }) }, [`${MARKETPLACE_FILE}: name is missing`]],
   ['a marketplace with no description is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, description: undefined }) }, [`${MARKETPLACE_FILE}: description is missing`]],
   ['a marketplace with no owner name is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, owner: { url: 'https://lantern.is' } }) }, [`${MARKETPLACE_FILE}: owner.name is missing`]],
+  ['a marketplace owner named only Lantern is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, owner: { ...MARKETPLACE.owner, name: ' lantern ' } }) }, [`${MARKETPLACE_FILE}: owner.name must not be only "Lantern", the name of another listing in Claude's directory`]],
   ['a marketplace that lists no plugins is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, plugins: [] }) }, [`${MARKETPLACE_FILE}: plugins is empty`]],
   ['a plugin entry with no description is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, plugins: [{ name: 'lantern-promos', source: `./${PLUGIN}` }] }) }, [`${MARKETPLACE_FILE}: every plugin needs a name, a source and a description`]],
   ['a plugin source that is not a folder is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, plugins: [{ ...MARKETPLACE.plugins[0], source: './plugins/missing' }] }) }, [`${MARKETPLACE_FILE}: plugin source ./plugins/missing is not a folder`]],
@@ -227,8 +229,9 @@ const CASES = [
   ['a manifest with no description is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, description: undefined }) }, [`${MANIFEST_FILE}: description is missing`]],
   ['a manifest with no license is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, license: undefined }) }, [`${MANIFEST_FILE}: license is missing`]],
   ['a privacy link on another domain than the homepage is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, privacyPolicyUrl: 'https://lantern.is/shopper-privacy' }) }, [`${MANIFEST_FILE}: privacyPolicyUrl must be on the homepage's domain, lanternpromos.com`]],
-  ['an author address on another domain than the homepage is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, author: { name: 'Lantern', url: 'https://lantern.is' } }) }, [`${MANIFEST_FILE}: author.url must be on the homepage's domain, lanternpromos.com`]],
+  ['an author address on another domain than the homepage is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, author: { name: 'Lantern Promos', url: 'https://lantern.is' } }) }, [`${MANIFEST_FILE}: author.url must be on the homepage's domain, lanternpromos.com`]],
   ['a manifest with no author name is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, author: { url: 'https://lanternpromos.com' } }) }, [`${MANIFEST_FILE}: author.name is missing`]],
+  ['a manifest author named only Lantern is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, author: { ...MANIFEST.author, name: 'Lantern' } }) }, [`${MANIFEST_FILE}: author.name must not be only "Lantern", the name of another listing in Claude's directory`]],
   ['a homepage that is not https is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, homepage: 'http://lanternpromos.com' }) }, [`${MANIFEST_FILE}: homepage must be an https address`]],
   ['a connector declared in the manifest is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, mcpServers: { other: { type: 'http', url: 'https://example.com/mcp' } } }) }, [`${MANIFEST_FILE}: mcpServers must not be set here, the connector lives in .mcp.json`]],
   ['a description over Perplexity\'s 1024 characters is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, description: 'x'.repeat(1025) }) }, [`${MANIFEST_FILE}: description exceeds 1024 characters, the most Perplexity accepts`]],
@@ -247,9 +250,11 @@ const CASES = [
   ['an icon of 2 MB or more is reported', { [ICON_FILE]: Buffer.concat([pngHeader(1024, 1024), Buffer.alloc(2 * 1024 * 1024)]) }, [`${ICON_FILE}: must be under 2 MB`]],
 
   ['a listing README under 40 words is reported', { [README_FILE]: 'Too short.\n' }, [`${README_FILE}: needs at least 40 words, found 2`]],
-  ['a listing README with two example prompts is reported', { [README_FILE]: `${WORDS}${EXAMPLES.replace('- "Prompt three."\n', '')}` }, [`${README_FILE}: needs an "Example prompts" section with at least 3 quoted prompts, found 2`]],
-  ['a listing README with no example prompts section is reported', { [README_FILE]: WORDS }, [`${README_FILE}: needs an "Example prompts" section with at least 3 quoted prompts, found 0`]],
-  ['quoted text outside the example prompts section does not count', { [README_FILE]: `${WORDS}\n## Example prompts\n\n- "One."\n\n## Other\n\n- "Two."\n- "Three."\n` }, [`${README_FILE}: needs an "Example prompts" section with at least 3 quoted prompts, found 1`]],
+  ['a listing README with two example prompts is reported', { [README_FILE]: `${WORDS}${EXAMPLES.replace('- "Prompt three."\n', '')}${COMMISSIONS}` }, [`${README_FILE}: needs an "Example prompts" section with at least 3 quoted prompts, found 2`]],
+  ['a listing README with no example prompts section is reported', { [README_FILE]: `${WORDS}${COMMISSIONS}` }, [`${README_FILE}: needs an "Example prompts" section with at least 3 quoted prompts, found 0`]],
+  ['quoted text outside the example prompts section does not count', { [README_FILE]: `${WORDS}\n## Example prompts\n\n- "One."\n\n## Other\n\n- "Two."\n- "Three."\n${COMMISSIONS}` }, [`${README_FILE}: needs an "Example prompts" section with at least 3 quoted prompts, found 1`]],
+  ['a listing README with no affiliate commissions section is reported', { [README_FILE]: `${WORDS}${EXAMPLES}` }, [`${README_FILE}: needs an "Affiliate commissions" section that says links can earn a commission`]],
+  ['an affiliate commissions section that never mentions a commission is reported', { [README_FILE]: `${WORDS}${EXAMPLES}\n## Affiliate commissions\n\nNothing here.\n` }, [`${README_FILE}: needs an "Affiliate commissions" section that says links can earn a commission`]],
   ['a missing listing README is reported', { [README_FILE]: null }, [`${README_FILE}: file is missing`]],
 
   ['a skill folder with no SKILL.md is reported, and its tools count as unnamed', { [SKILL_FILE]: null, [`${PLUGIN}/skills/find-things/notes.md`]: 'x\n' }, [
@@ -442,7 +447,7 @@ for (const [name, changes, expected] of CASES) {
 }
 
 test('a problem carries the line it was found on', () => {
-  const root = makeRepo({ [README_FILE]: `${WORDS}A line ${EM} with a dash.\n${EXAMPLES}` });
+  const root = makeRepo({ [README_FILE]: `${WORDS}A line ${EM} with a dash.\n${EXAMPLES}${COMMISSIONS}` });
   assert.deepEqual(validate(root), [{ file: README_FILE, line: 2, message: 'em dash (U+2014)' }]);
 });
 
