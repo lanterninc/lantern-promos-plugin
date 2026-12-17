@@ -196,6 +196,7 @@ Before review:
 
 ### Listing choices
 
+- **Developer.** `author.name` and `interface.developerName` say Listenmore Technology Inc, the company that runs Lantern Promos.
 - **Category.** OpenAI's categories have no shopping one, so the manifest uses `Other`.
 - **Countries.** `publication.countries` is `["US"]`, as for the Gemini app, since prices and alert limits are in US dollars. `[]` lists it everywhere.
 - **Support page.** `https://lantern.is/contact`, since the page is for shoppers, not developers. lanternpromos.com has no contact page. The author, privacy and terms links are on lanternpromos.com, and `npm run validate` keeps them there.
