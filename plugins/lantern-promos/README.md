@@ -56,4 +56,4 @@ Claude sends Lantern Promos the store or product you ask about and, when you ask
 
 Some links Lantern Promos gives you can be affiliate links. If you buy through one, Lantern Promos may earn a commission. It does not change the price you pay.
 
-Lantern Promos is run by Lantern Technologies, Inc. MIT License.
+Lantern Promos is run by Listenmore Technology Inc. MIT License.

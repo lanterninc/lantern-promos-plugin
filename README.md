@@ -78,4 +78,4 @@ Publishing steps are in [docs/publishing.md](docs/publishing.md). Issues and pul
 
 Some links Lantern Promos gives you can be affiliate links. If you buy through one, Lantern Promos may earn a commission. It does not change the price you pay.
 
-Lantern Promos is run by Lantern Technologies, Inc. Licensed under the [MIT License](LICENSE).
+Lantern Promos is run by Listenmore Technology Inc. Licensed under the [MIT License](LICENSE).
