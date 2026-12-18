@@ -1,6 +1,6 @@
-# Lantern Promos plugin for Claude
+# Lantern Shopping plugin for Claude
 
-The [Lantern Promos](https://lanternpromos.com) plugin for Claude. It connects Claude to the Lantern Promos tool server and tells it to look for discount codes and sale prices whenever you shop.
+The [Lantern Shopping](https://lanternshopping.com) plugin for Claude. It connects Claude to the Lantern Shopping tool server and tells it to look for discount codes and sale prices whenever you shop.
 
 ## Install
 
@@ -24,7 +24,7 @@ In Gemini CLI:
 gemini extensions install https://github.com/lanterninc/lantern-promos-plugin
 ```
 
-The Gemini app takes Lantern Promos as a connected app instead, which Google reviews: [docs/gemini-connected-app.md](docs/gemini-connected-app.md).
+The Gemini app takes Lantern Shopping as a connected app instead, which Google reviews: [docs/gemini-connected-app.md](docs/gemini-connected-app.md).
 
 In Antigravity CLI:
 
@@ -39,7 +39,7 @@ codex plugin marketplace add lanterninc/lantern-promos-plugin
 codex plugin add lantern-promos@lantern-promos
 ```
 
-ChatGPT gets Lantern Promos from OpenAI's plugin directory once OpenAI lists it. Until then, see [docs/publishing.md](docs/publishing.md#chatgpt-and-codex).
+ChatGPT gets Lantern Shopping from OpenAI's plugin directory once OpenAI lists it. Until then, see [docs/publishing.md](docs/publishing.md#chatgpt-and-codex).
 
 What it does and how to use it: [plugins/lantern-promos/README.md](plugins/lantern-promos/README.md).
 
@@ -76,6 +76,6 @@ Publishing steps are in [docs/publishing.md](docs/publishing.md). Issues and pul
 
 ## Affiliate commissions
 
-Some links Lantern Promos gives you can be affiliate links. If you buy through one, Lantern Promos may earn a commission. It does not change the price you pay.
+Some links Lantern Shopping gives you can be affiliate links. If you buy through one, Lantern Shopping may earn a commission. It does not change the price you pay.
 
-Lantern Promos is run by Listenmore Technology Inc. Licensed under the [MIT License](LICENSE).
+Lantern Shopping is run by Listenmore Technology Inc. Licensed under the [MIT License](LICENSE).

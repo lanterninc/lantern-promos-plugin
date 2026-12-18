@@ -75,16 +75,16 @@ const OPENAI_NEGATIVE_CASES = 3;
 const OPENAI_INSTALLATION = ['AVAILABLE', 'INSTALLED_BY_DEFAULT', 'NOT_AVAILABLE'];
 const OPENAI_AUTHENTICATION = ['ON_INSTALL', 'ON_USE'];
 // Search needs no sign-in and the deal alert tools need OAuth, so the connector declares mixed sign-in. ChatGPT never
-// signs anyone in to a server added with none. lanternpromos.com offers dynamic client registration, and does not offer
+// signs anyone in to a server added with none. lanternshopping.com offers dynamic client registration, and does not offer
 // client ID metadata documents, so client.mode is dcr. OpenAI wants the three endpoints in the ZIP even though the
 // server's OAuth discovery names them, and reports mcp_auth_incomplete without them.
 const OPENAI_CONNECTOR_EXTENSIONS = {
   'com.openai': {
     auth: {
       type: 'mixed',
-      authorizationUrl: 'https://lanternpromos.com/oauth/authorize',
-      tokenUrl: 'https://lanternpromos.com/oauth/token',
-      registrationUrl: 'https://lanternpromos.com/oauth/register',
+      authorizationUrl: 'https://lanternshopping.com/oauth/authorize',
+      tokenUrl: 'https://lanternshopping.com/oauth/token',
+      registrationUrl: 'https://lanternshopping.com/oauth/register',
       client: { mode: 'dcr' },
     },
   },
@@ -231,7 +231,7 @@ function checkManifest(rootDir, plugin, problems) {
   for (const key of ['homepage', 'privacyPolicyUrl']) {
     if (!isHttps(manifest[key])) problem(`${key} must be an https address`);
   }
-  // Claude's directory review flagged a listing whose links were on lantern.is while its homepage was lanternpromos.com.
+  // Claude's directory review flagged a listing whose links were on lantern.is while its homepage was lanternshopping.com.
   if (isHttps(manifest.homepage)) {
     const { host } = new URL(manifest.homepage);
     for (const [key, value] of [['author.url', manifest.author?.url], ['privacyPolicyUrl', manifest.privacyPolicyUrl]]) {
@@ -566,7 +566,7 @@ function checkOpenAIConnector(rootDir, problems) {
   if (fields !== 'extensions,type,url' || server.type !== 'http' || server.url !== MCP_URL) {
     problem(`the server must set only type, to http, url, to ${MCP_URL}, and extensions`);
   } else if (!isDeepStrictEqual(server.extensions, OPENAI_CONNECTOR_EXTENSIONS)) {
-    problem("extensions must hold only com.openai.auth, with type mixed, client.mode dcr and lanternpromos.com's authorizationUrl, tokenUrl and registrationUrl");
+    problem("extensions must hold only com.openai.auth, with type mixed, client.mode dcr and lanternshopping.com's authorizationUrl, tokenUrl and registrationUrl");
   }
 }
 
@@ -672,10 +672,10 @@ function checkWording(rootDir, plugin, problems) {
     });
   };
 
-  // Claude's directory review flagged links on lantern.is in a lanternpromos.com listing. The skills are part of that listing.
+  // Claude's directory review flagged links on lantern.is in a lanternshopping.com listing. The skills are part of that listing.
   const checkLinks = (file, lines) => {
     lines.forEach((content, index) => {
-      if (LANTERN_IS_LINK.test(content)) problems.push({ file, line: index + 1, message: 'links to lantern.is, use lanternpromos.com like the rest of the listing' });
+      if (LANTERN_IS_LINK.test(content)) problems.push({ file, line: index + 1, message: 'links to lantern.is, use lanternshopping.com like the rest of the listing' });
     });
   };
 

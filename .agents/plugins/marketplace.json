@@ -1,6 +1,6 @@
 {
   "name": "lantern-promos",
-  "interface": { "displayName": "Lantern Promos" },
+  "interface": { "displayName": "Lantern Shopping" },
   "plugins": [
     {
       "name": "lantern-promos",

@@ -1,9 +1,9 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "lantern-promos",
-  "displayName": "Lantern Promos",
+  "displayName": "Lantern Shopping",
   "description": "Finds discount codes and sale prices while you shop, with codes tested on real carts and a link that opens the store with the code applied.",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Is there a discount code for allbirds.com?",
@@ -11,7 +11,7 @@
     "Check for a code before I check out at uniqlo.com"
   ],
   "author": { "name": "Lantern", "url": "https://lantern.is" },
-  "homepage": "https://lanternpromos.com",
+  "homepage": "https://lanternshopping.com",
   "repository": "https://github.com/lanterninc/lantern-promos-plugin",
   "license": "MIT",
   "keywords": ["shopping", "coupons", "discount-codes", "promo-codes", "deals", "sales"]
