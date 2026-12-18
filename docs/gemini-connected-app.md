@@ -1,6 +1,6 @@
-# Lantern Promos in the Gemini app
+# Lantern Shopping in the Gemini app
 
-The Gemini app takes outside tool servers through Google's Connected Apps program, in preview since October 28, 2026. A connected app is a remote MCP server that Google reviews. Once it is published, people type `@Lantern Promos` in Gemini, or connect it under **Settings & help**, **Connected apps**. This repo's files play no part. Google reads the live server at `https://mcp.lanternpromos.com/mcp` and the listing typed into Google Connected Console.
+The Gemini app takes outside tool servers through Google's Connected Apps program, in preview since October 28, 2026. A connected app is a remote MCP server that Google reviews. Once it is published, people type `@Lantern Shopping` in Gemini, or connect it under **Settings & help**, **Connected apps**. This repo's files play no part. Google reads the live server at `https://mcp.lanternshopping.com/mcp` and the listing typed into Google Connected Console.
 
 Google's guides: [prerequisites](https://developers.google.com/connected-apps/gpc/prerequisites.md.txt), [register, test and publish](https://developers.google.com/connected-apps/gpc/perform-the-steps.md.txt), [troubleshooting](https://developers.google.com/connected-apps/gpc/troubleshooting.md.txt) and [Developer Mode](https://developers.google.com/connected-apps/mcp/dev-mode.md.txt).
 
@@ -12,20 +12,20 @@ Google's guides: [prerequisites](https://developers.google.com/connected-apps/gp
 
 ## The server
 
-Checked against the live server on December 4, 2026.
+These results are from mcp.lanternpromos.com on December 4, 2026. Repeat the checks on mcp.lanternshopping.com before submission.
 
-| Google asks for | The server today |
+| Google asks for | December 4 results |
 | --- | --- |
 | Streamable HTTP over HTTPS at one global address | Yes. `initialize` and `tools/list` answer `POST` requests without sign-in |
 | Server `instructions` in the `initialize` answer | Yes |
 | The verification file at `/.well-known/google-connected-apps` | Missing. The console gives the token in step 3 below |
-| OAuth discovery, for tools that need sign-in | Broken. `/.well-known/oauth-protected-resource` names `https://lanternpromos.com` as the sign-in server, but `https://lanternpromos.com/.well-known/oauth-authorization-server` answers 404 |
+| OAuth discovery, for tools that need sign-in | At the time, `/.well-known/oauth-protected-resource` named `https://lanternpromos.com` as the sign-in server and `https://lanternpromos.com/.well-known/oauth-authorization-server` returned 404 |
 | `readOnlyHint: true` on tools that only read | The search tools say `readOnlyHint: false`. Not blocking, but Google asks for it |
 | UI resources of a supported type | Yes, `text/html;profile=mcp-app`. Google may ignore them while its MCP Apps support is in beta |
 
 Two server changes come before review:
 
-- **The verification file.** Serve the JSON the console downloads (`google-connected-apps.json`) at `https://mcp.lanternpromos.com/.well-known/google-connected-apps`, with `HTTP 200`, no redirect and no `.json` in the path. If the developer account already has `lanternpromos.com` verified, the console counts `mcp.lanternpromos.com` as verified and needs no file there.
+- **The verification file.** Serve the JSON the console downloads (`google-connected-apps.json`) at `https://mcp.lanternshopping.com/.well-known/google-connected-apps`, with `HTTP 200`, no redirect and no `.json` in the path. If the developer account already has `lanternshopping.com` verified, the console counts `mcp.lanternshopping.com` as verified and needs no file there.
 - **Firewall rules.** If anything in front of the server filters by IP address, let Google's ranges in. The prerequisites guide lists them.
 
 The OAuth discovery only matters for the tools that need sign-in. The first version leaves them out (see "Tools" below), so fixing it can wait for a later version.
@@ -37,7 +37,7 @@ Use this text in **App details**. Each field follows Google's rules: a one-sente
 **Connected app name**
 
 ```text
-Lantern Promos
+Lantern Shopping
 ```
 
 **Icon.** A 512 by 512 PNG under 1 MB, made from the plugin's icon:
@@ -75,15 +75,15 @@ Leave out the last capability if `create_deal_alert` stays off.
 **Example prompts.** Two start with the app's name, and one names it in passing:
 
 ```text
-@Lantern Promos is there a discount code for allbirds.com?
+@Lantern Shopping is there a discount code for allbirds.com?
 ```
 
 ```text
-@Lantern Promos find running shoes on sale under $100
+@Lantern Shopping find running shoes on sale under $100
 ```
 
 ```text
-Check Lantern Promos for a code before I check out at uniqlo.com
+Check Lantern Shopping for a code before I check out at uniqlo.com
 ```
 
 **Terms of Service URL**
@@ -101,16 +101,16 @@ https://lantern.is/shopper-privacy
 **Website URL**
 
 ```text
-https://lanternpromos.com
+https://lanternshopping.com
 ```
 
 These are the terms and privacy notice the plugin's manifest and the server's alert tool already point shoppers to.
 
 ## Setting it up in the console
 
-1. **Create app**, name it `Lantern Promos`, and pick the **Shopping & retail** category, as in the preview application. The category cannot be changed later, and each one comes with capabilities Google expects.
+1. **Create app**, name it `Lantern Shopping`, and pick the **Shopping & retail** category, as in the preview application. The category cannot be changed later, and each one comes with capabilities Google expects.
 2. Choose **MCP server** as the connection type. It cannot be changed later either.
-3. **MCP and tools setup**: enter `https://mcp.lanternpromos.com/mcp`, select **Download token**, serve the file as "The server" describes, then select **Verify domain**.
+3. **MCP and tools setup**: enter `https://mcp.lanternshopping.com/mcp`, select **Download token**, serve the file as "The server" describes, then select **Verify domain**.
 4. Under **Does your server require authorization?**, select **No**.
 5. Select **Sync tools**. It should find the server's tools.
 6. **Availability**: United States, English, and the Gemini app. Add Search too if wanted. The alert tool's price limits are in US dollars.
@@ -134,7 +134,7 @@ To add the sign-in tools later: fix the OAuth discovery, create a new version, a
 ## Testing
 
 1. Under **Test your app**, add testers. Only `@gmail.com` accounts can test. The app can take 10 minutes to show up for them.
-2. In Gemini, signed in as a tester, try each example prompt, and steps 1 and 2 of [e2e-checklist.md](e2e-checklist.md). Gemini should call the tools, credit Lantern Promos, and give working links.
+2. In Gemini, signed in as a tester, try each example prompt, and steps 1 and 2 of [e2e-checklist.md](e2e-checklist.md). Gemini should call the tools, credit Lantern Shopping, and give working links.
 3. Gemini Apps Developer Mode shows each tool call and its raw answer, for when something goes wrong.
 
 ## Review and release
