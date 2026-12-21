@@ -47,17 +47,17 @@ const README = `${WORDS}${EXAMPLES}${COMMISSIONS}`;
 const MARKETPLACE = {
   name: 'lantern-promos',
   description: 'A marketplace.',
-  owner: { name: 'Lantern Promos', url: 'https://lantern.is' },
+  owner: { name: 'Lantern Shopping', url: 'https://lantern.is' },
   plugins: [{ name: 'lantern-promos', source: `./${PLUGIN}`, description: 'A plugin.' }],
 };
 const MANIFEST = {
   name: 'lantern-promos',
-  displayName: 'Lantern Promos',
+  displayName: 'Lantern Shopping',
   description: 'A plugin.',
   version: '0.1.0',
-  author: { name: 'Lantern Promos', url: 'https://lanternpromos.com' },
-  homepage: 'https://lanternpromos.com',
-  privacyPolicyUrl: 'https://lanternpromos.com/privacy',
+  author: { name: 'Lantern Shopping', url: 'https://lanternshopping.com' },
+  homepage: 'https://lanternshopping.com',
+  privacyPolicyUrl: 'https://lanternshopping.com/privacy',
   license: 'MIT',
 };
 const CONNECTOR = { mcpServers: { 'lantern-promos': { type: 'http', url: MCP_URL } } };
@@ -67,13 +67,13 @@ const AG_DESCRIPTION = 'A plugin that finds things. '.repeat(5).trim();
 const ANTIGRAVITY = {
   $schema: 'https://antigravity.google/schemas/v1/plugin.json',
   name: 'lantern-promos',
-  displayName: 'Lantern Promos',
+  displayName: 'Lantern Shopping',
   description: AG_DESCRIPTION,
   version: '0.1.0',
   logo: 'assets/logo.svg',
   suggestedPrompts: ['Find a code.', 'Find a deal.'],
   author: { name: 'Lantern', url: 'https://lantern.is' },
-  homepage: 'https://lanternpromos.com',
+  homepage: 'https://lanternshopping.com',
   repository: 'https://github.com/lanterninc/lantern-promos-plugin',
   license: 'MIT',
 };
@@ -86,21 +86,21 @@ const OPENAI = {
   name: 'lantern-promos',
   version: '0.1.0',
   description: 'A plugin.',
-  author: { name: 'Lantern', url: 'https://lanternpromos.com' },
-  homepage: 'https://lanternpromos.com',
+  author: { name: 'Lantern', url: 'https://lanternshopping.com' },
+  homepage: 'https://lanternshopping.com',
   skills: './skills/',
   mcpServers: './.mcp.json',
   interface: {
-    displayName: 'Lantern Promos',
+    displayName: 'Lantern Shopping',
     shortDescription: 'Codes and deals',
     longDescription: 'Finds codes and deals.',
     developerName: 'Lantern',
     category: 'Other',
     capabilities: ['Find codes'],
-    websiteURL: 'https://lanternpromos.com',
+    websiteURL: 'https://lanternshopping.com',
     supportURL: 'https://lantern.is/contact',
-    privacyPolicyURL: 'https://lanternpromos.com/privacy',
-    termsOfServiceURL: 'https://lanternpromos.com/terms',
+    privacyPolicyURL: 'https://lanternshopping.com/privacy',
+    termsOfServiceURL: 'https://lanternshopping.com/terms',
     defaultPrompt: ['Find a code.'],
     brandColor: '#E76024',
     composerIcon: './assets/logo.svg',
@@ -114,9 +114,9 @@ const openai = (listing = {}, rest = {}) => json({ ...OPENAI, ...rest, interface
 const openaiReview = (testCases) => openai({}, { extensions: { 'com.openai': { review: { test_cases: { ...REVIEW.test_cases, ...testCases } } } } });
 const OPENAI_AUTH = {
   type: 'mixed',
-  authorizationUrl: 'https://lanternpromos.com/oauth/authorize',
-  tokenUrl: 'https://lanternpromos.com/oauth/token',
-  registrationUrl: 'https://lanternpromos.com/oauth/register',
+  authorizationUrl: 'https://lanternshopping.com/oauth/authorize',
+  tokenUrl: 'https://lanternshopping.com/oauth/token',
+  registrationUrl: 'https://lanternshopping.com/oauth/register',
   client: { mode: 'dcr' },
 };
 const OPENAI_CONNECTOR = { mcpServers: { lanternpromos: { type: 'http', url: MCP_URL, extensions: { 'com.openai': { auth: OPENAI_AUTH } } } } };
@@ -140,7 +140,7 @@ const AG_CONNECTOR_FILE = 'mcp_config.json';
 const LOGO_FILE = 'assets/logo.svg';
 const OPENAI_FILE = '.codex-plugin/plugin.json';
 const OPENAI_CONNECTOR_FILE = '.mcp.json';
-const OPENAI_AUTH_PROBLEM = `${OPENAI_CONNECTOR_FILE}: extensions must hold only com.openai.auth, with type mixed, client.mode dcr and lanternpromos.com's authorizationUrl, tokenUrl and registrationUrl`;
+const OPENAI_AUTH_PROBLEM = `${OPENAI_CONNECTOR_FILE}: extensions must hold only com.openai.auth, with type mixed, client.mode dcr and lanternshopping.com's authorizationUrl, tokenUrl and registrationUrl`;
 const OPENAI_MARKETPLACE_FILE = '.agents/plugins/marketplace.json';
 const OPENAI_CATEGORIES = 'Productivity, Creativity, Developer Tools, Business & Operations, Data & Analytics, Communication, Education & Research, Security, Finance, Healthcare, Travel, Entertainment, Other';
 
@@ -212,7 +212,7 @@ const CASES = [
 
   ['a missing marketplace is reported', { [MARKETPLACE_FILE]: null }, [`${MARKETPLACE_FILE}: file is missing`]],
   ['a marketplace that is not valid JSON is a problem, not a crash', { [MARKETPLACE_FILE]: '{ "name": ' }, [`${MARKETPLACE_FILE}: not a valid JSON object`]],
-  ['a marketplace with no owner address is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, owner: { name: 'Lantern Promos' } }) }, [`${MARKETPLACE_FILE}: owner.url must be an https address`]],
+  ['a marketplace with no owner address is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, owner: { name: 'Lantern Shopping' } }) }, [`${MARKETPLACE_FILE}: owner.url must be an https address`]],
   ['a marketplace with no name is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, name: undefined }) }, [`${MARKETPLACE_FILE}: name is missing`]],
   ['a marketplace with no description is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, description: undefined }) }, [`${MARKETPLACE_FILE}: description is missing`]],
   ['a marketplace with no owner name is reported', { [MARKETPLACE_FILE]: json({ ...MARKETPLACE, owner: { url: 'https://lantern.is' } }) }, [`${MARKETPLACE_FILE}: owner.name is missing`]],
@@ -228,17 +228,17 @@ const CASES = [
   ['a privacy link that is not https is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, privacyPolicyUrl: 'http://lantern.is/shopper-privacy' }) }, [`${MANIFEST_FILE}: privacyPolicyUrl must be an https address`]],
   ['a manifest with no description is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, description: undefined }) }, [`${MANIFEST_FILE}: description is missing`]],
   ['a manifest with no license is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, license: undefined }) }, [`${MANIFEST_FILE}: license is missing`]],
-  ['a privacy link on another domain than the homepage is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, privacyPolicyUrl: 'https://lantern.is/shopper-privacy' }) }, [`${MANIFEST_FILE}: privacyPolicyUrl must be on the homepage's domain, lanternpromos.com`]],
-  ['an author address on another domain than the homepage is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, author: { name: 'Lantern Promos', url: 'https://lantern.is' } }) }, [`${MANIFEST_FILE}: author.url must be on the homepage's domain, lanternpromos.com`]],
-  ['a manifest with no author name is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, author: { url: 'https://lanternpromos.com' } }) }, [`${MANIFEST_FILE}: author.name is missing`]],
+  ['a privacy link on another domain than the homepage is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, privacyPolicyUrl: 'https://lantern.is/shopper-privacy' }) }, [`${MANIFEST_FILE}: privacyPolicyUrl must be on the homepage's domain, lanternshopping.com`]],
+  ['an author address on another domain than the homepage is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, author: { name: 'Lantern Shopping', url: 'https://lantern.is' } }) }, [`${MANIFEST_FILE}: author.url must be on the homepage's domain, lanternshopping.com`]],
+  ['a manifest with no author name is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, author: { url: 'https://lanternshopping.com' } }) }, [`${MANIFEST_FILE}: author.name is missing`]],
   ['a manifest author named only Lantern is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, author: { ...MANIFEST.author, name: 'Lantern' } }) }, [`${MANIFEST_FILE}: author.name must not be only "Lantern", the name of another listing in Claude's directory`]],
-  ['a homepage that is not https is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, homepage: 'http://lanternpromos.com' }) }, [`${MANIFEST_FILE}: homepage must be an https address`]],
+  ['a homepage that is not https is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, homepage: 'http://lanternshopping.com' }) }, [`${MANIFEST_FILE}: homepage must be an https address`]],
   ['a connector declared in the manifest is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, mcpServers: { other: { type: 'http', url: 'https://example.com/mcp' } } }) }, [`${MANIFEST_FILE}: mcpServers must not be set here, the connector lives in .mcp.json`]],
   ['a description over Perplexity\'s 1024 characters is reported', { [MANIFEST_FILE]: json({ ...MANIFEST, description: 'x'.repeat(1025) }) }, [`${MANIFEST_FILE}: description exceeds 1024 characters, the most Perplexity accepts`]],
   ['a description of exactly 1024 characters passes', { [MANIFEST_FILE]: json({ ...MANIFEST, description: 'x'.repeat(1024) }) }, []],
 
   ['a second connector is reported', { [CONNECTOR_FILE]: json({ mcpServers: { ...CONNECTOR.mcpServers, other: { type: 'http', url: 'https://example.com/mcp' } } }) }, [`${CONNECTOR_FILE}: mcpServers must hold exactly one server, named lantern-promos`]],
-  ['a connector address with a variable is reported', { [CONNECTOR_FILE]: json({ mcpServers: { 'lantern-promos': { type: 'http', url: '${PROMOS_MCP_URL:-https://mcp.lanternpromos.com/mcp}' } } }) }, [`${CONNECTOR_FILE}: the server url must be ${MCP_URL}`]],
+  ['a connector address with a variable is reported', { [CONNECTOR_FILE]: json({ mcpServers: { 'lantern-promos': { type: 'http', url: '${PROMOS_MCP_URL:-https://mcp.lanternshopping.com/mcp}' } } }) }, [`${CONNECTOR_FILE}: the server url must be ${MCP_URL}`]],
   ['a connector that is not http is reported', { [CONNECTOR_FILE]: json({ mcpServers: { 'lantern-promos': { type: 'sse', url: MCP_URL } } }) }, [`${CONNECTOR_FILE}: the server type must be http`]],
   ['a connector under another name is reported', { [CONNECTOR_FILE]: json({ mcpServers: { promos: { type: 'http', url: MCP_URL } } }) }, [`${CONNECTOR_FILE}: mcpServers must hold exactly one server, named lantern-promos`]],
 
@@ -268,8 +268,8 @@ const CASES = [
   ['a skill description over 200 characters is reported', { [SKILL_FILE]: skill('find-things', `Use when ${'x'.repeat(200)}`) }, [`${SKILL_FILE}: description exceeds 200 characters`]],
   ['a skill with no description is reported', { [SKILL_FILE]: `---\nname: find-things\n---\n\n# Title\n\n${ALL_TOOLS}\n` }, [`${SKILL_FILE}: missing description`]],
   ['a quoted skill description may hold a colon and a space', { [SKILL_FILE]: skill('find-things', '"Use when shopping online: buying things."') }, []],
-  ['a skill link to lantern.is is reported, because the listing is on another domain', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.', `Show the Terms (https://lantern.is/shopper-terms). ${ALL_TOOLS}`) }, [`${SKILL_FILE}: links to lantern.is, use lanternpromos.com like the rest of the listing`]],
-  ['a skill link to lanternpromos.com passes', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.', `Show the Terms (https://lanternpromos.com/terms). ${ALL_TOOLS}`) }, []],
+  ['a skill link to lantern.is is reported, because the listing is on another domain', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.', `Show the Terms (https://lantern.is/shopper-terms). ${ALL_TOOLS}`) }, [`${SKILL_FILE}: links to lantern.is, use lanternshopping.com like the rest of the listing`]],
+  ['a skill link to lanternshopping.com passes', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.', `Show the Terms (https://lanternshopping.com/terms). ${ALL_TOOLS}`) }, []],
   ['a skill saved with Windows line endings is read like any other', { [SKILL_FILE]: skill('find-things', 'Use when someone is buying something online.').replaceAll('\n', '\r\n') }, []],
 
   ['a command with no frontmatter is reported', { [COMMAND_FILE]: 'Call `find_deals`.\n' }, [`${COMMAND_FILE}: missing frontmatter`]],
@@ -364,8 +364,8 @@ const CASES = [
   ['an OpenAI manifest with no description is reported', { [OPENAI_FILE]: openai({}, { description: undefined }) }, [`${OPENAI_FILE}: description is missing`]],
   ['an OpenAI description over 1024 characters is reported', { [OPENAI_FILE]: openai({}, { description: 'x'.repeat(1025) }) }, [`${OPENAI_FILE}: description exceeds 1024 characters`]],
   ['an OpenAI description of exactly 1024 characters passes', { [OPENAI_FILE]: openai({}, { description: 'x'.repeat(1024) }) }, []],
-  ['an OpenAI manifest with no author name is reported', { [OPENAI_FILE]: openai({}, { author: { url: 'https://lanternpromos.com' } }) }, [`${OPENAI_FILE}: author.name is missing`]],
-  ['an OpenAI homepage that is not https is reported', { [OPENAI_FILE]: openai({}, { homepage: 'http://lanternpromos.com' }) }, [`${OPENAI_FILE}: homepage must be an https address`]],
+  ['an OpenAI manifest with no author name is reported', { [OPENAI_FILE]: openai({}, { author: { url: 'https://lanternshopping.com' } }) }, [`${OPENAI_FILE}: author.name is missing`]],
+  ['an OpenAI homepage that is not https is reported', { [OPENAI_FILE]: openai({}, { homepage: 'http://lanternshopping.com' }) }, [`${OPENAI_FILE}: homepage must be an https address`]],
   ['skills that point anywhere but the root skills folder are reported', { [OPENAI_FILE]: openai({}, { skills: './plugins/lantern-promos/skills/' }) }, [`${OPENAI_FILE}: skills must be ./skills/`]],
   ['a connector path other than the root .mcp.json is reported', { [OPENAI_FILE]: openai({}, { mcpServers: './mcp.json' }) }, [`${OPENAI_FILE}: mcpServers must be ./.mcp.json`]],
   ['an OpenAI manifest that names Claude is reported', { [OPENAI_FILE]: openai({ longDescription: 'Claude finds codes.' }) }, [`${OPENAI_FILE}: must not name Claude, OpenAI asks for provider-neutral text`]],
@@ -382,14 +382,14 @@ const CASES = [
   ['more than 20 capabilities are reported', { [OPENAI_FILE]: openai({ capabilities: Array.from({ length: 21 }, (_, index) => `Capability ${index}`) }) }, [`${OPENAI_FILE}: interface.capabilities must hold 1 to 20 labels of up to 120 characters`]],
   ['a capability over 120 characters is reported', { [OPENAI_FILE]: openai({ capabilities: ['x'.repeat(121)] }) }, [`${OPENAI_FILE}: interface.capabilities must hold 1 to 20 labels of up to 120 characters`]],
   ['a listing with no support address is reported', { [OPENAI_FILE]: openai({ supportURL: undefined }) }, [`${OPENAI_FILE}: interface.supportURL must be an https address`]],
-  ['an OpenAI author address on another domain than the homepage is reported', { [OPENAI_FILE]: openai({}, { author: { name: 'Lantern', url: 'https://lantern.is' } }) }, [`${OPENAI_FILE}: author.url must be on the homepage's domain, lanternpromos.com`]],
-  ['an OpenAI privacy address on another domain than the homepage is reported', { [OPENAI_FILE]: openai({ privacyPolicyURL: 'https://lantern.is/shopper-privacy' }) }, [`${OPENAI_FILE}: interface.privacyPolicyURL must be on the homepage's domain, lanternpromos.com`]],
-  ['an OpenAI terms address on another domain than the homepage is reported', { [OPENAI_FILE]: openai({ termsOfServiceURL: 'https://lantern.is/shopper-terms' }) }, [`${OPENAI_FILE}: interface.termsOfServiceURL must be on the homepage's domain, lanternpromos.com`]],
+  ['an OpenAI author address on another domain than the homepage is reported', { [OPENAI_FILE]: openai({}, { author: { name: 'Lantern', url: 'https://lantern.is' } }) }, [`${OPENAI_FILE}: author.url must be on the homepage's domain, lanternshopping.com`]],
+  ['an OpenAI privacy address on another domain than the homepage is reported', { [OPENAI_FILE]: openai({ privacyPolicyURL: 'https://lantern.is/shopper-privacy' }) }, [`${OPENAI_FILE}: interface.privacyPolicyURL must be on the homepage's domain, lanternshopping.com`]],
+  ['an OpenAI terms address on another domain than the homepage is reported', { [OPENAI_FILE]: openai({ termsOfServiceURL: 'https://lantern.is/shopper-terms' }) }, [`${OPENAI_FILE}: interface.termsOfServiceURL must be on the homepage's domain, lanternshopping.com`]],
   ['an OpenAI support address may be on another domain, since the contact page is on lantern.is', { [OPENAI_FILE]: openai({ supportURL: 'https://lantern.is/contact' }) }, []],
   ['a terms address that is not https is reported', { [OPENAI_FILE]: openai({ termsOfServiceURL: 'http://lantern.is/shopper-terms' }) }, [`${OPENAI_FILE}: interface.termsOfServiceURL must be an https address`]],
   ['more than 3 OpenAI prompts are reported', { [OPENAI_FILE]: openai({ defaultPrompt: ['a', 'b', 'c', 'd'] }) }, [`${OPENAI_FILE}: interface.defaultPrompt must hold 1 to 3 one-line prompts of up to 128 characters, with no @ mention`]],
   ['an OpenAI prompt over 128 characters is reported', { [OPENAI_FILE]: openai({ defaultPrompt: ['x'.repeat(129)] }) }, [`${OPENAI_FILE}: interface.defaultPrompt must hold 1 to 3 one-line prompts of up to 128 characters, with no @ mention`]],
-  ['an OpenAI prompt with an @ mention is reported', { [OPENAI_FILE]: openai({ defaultPrompt: ['@Lantern Promos find a code.'] }) }, [`${OPENAI_FILE}: interface.defaultPrompt must hold 1 to 3 one-line prompts of up to 128 characters, with no @ mention`]],
+  ['an OpenAI prompt with an @ mention is reported', { [OPENAI_FILE]: openai({ defaultPrompt: ['@Lantern Shopping find a code.'] }) }, [`${OPENAI_FILE}: interface.defaultPrompt must hold 1 to 3 one-line prompts of up to 128 characters, with no @ mention`]],
   ['a brand color that is not #RRGGBB is reported', { [OPENAI_FILE]: openai({ brandColor: 'orange' }) }, [`${OPENAI_FILE}: interface.brandColor must be a #RRGGBB color with at least 2:1 contrast against white`]],
   ['a brand color too light to read on white is reported', { [OPENAI_FILE]: openai({ brandColor: '#FFFF00' }) }, [`${OPENAI_FILE}: interface.brandColor must be a #RRGGBB color with at least 2:1 contrast against white`]],
   ['a listing with no brand color passes', { [OPENAI_FILE]: openai({ brandColor: undefined }) }, []],

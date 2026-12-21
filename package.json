@@ -2,7 +2,7 @@
   "name": "lantern-promos-plugin",
   "private": true,
   "type": "module",
-  "description": "The Lantern Promos plugin for Claude: discount codes and sale prices while you shop.",
+  "description": "The Lantern Shopping plugin for Claude: discount codes and sale prices while you shop.",
   "license": "MIT",
   "engines": { "node": ">=24" },
   "scripts": {

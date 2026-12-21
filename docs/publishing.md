@@ -22,10 +22,10 @@ Submit at https://claude.ai/directory/manage as a **Plugin bundle**: source `lan
 - One submission is allowed per repo and folder, so later versions update this one.
 - The listing is read from `plugins/lantern-promos/.claude-plugin/plugin.json` (`displayName`, `description`, `privacyPolicyUrl`), the `icon.png` beside it, and `plugins/lantern-promos/README.md`.
 - Review also wants the icon uploaded in the developer portal itself: a square of at least 512 by 512 pixels. Upload `plugins/lantern-promos/.claude-plugin/icon.png`, which is 1024 by 1024.
-- The listing is named "Lantern Shopping - Shopping Deals & Verified Coupons", and its publisher (`author.name`) is Listenmore Technology Inc. Never name either one just Lantern. In December 2026 review held the listing because another listing, Lantern at asklantern.com, a different company, has that name. `npm run validate` checks `author.name` in `plugin.json` and `owner.name` in the marketplace.
-- The listing README has an "Affiliate commissions" section that says links can earn Lantern Promos a commission, as review asks. `npm run validate` checks that it is there.
+- The listing is named "Lantern Shopping - Deals & Verified Coupons", and its publisher (`author.name`) is Listenmore Technology Inc. Never name either one just Lantern. In December 2026 review held the listing because another listing, Lantern at asklantern.com, a different company, has that name. `npm run validate` checks `author.name` in `plugin.json` and `owner.name` in the marketplace.
+- The listing README has an "Affiliate commissions" section that says links can earn Lantern Shopping a commission, as review asks. `npm run validate` checks that it is there.
 - The directory refuses a connector address it cannot read for certain, such as one with a variable in it. `npm run validate` fails on anything but the one fixed address.
-- Keep every link in the listing on lanternpromos.com. Review flagged links to lantern.is beside a lanternpromos.com homepage. lanternpromos.com/privacy carries the same notice as lantern.is/shopper-privacy. `npm run validate` checks the author and privacy links.
+- Keep every link in the listing on lanternshopping.com. Review flagged links to lantern.is beside a lanternpromos.com homepage. lanternshopping.com/privacy carries the same notice as lantern.is/shopper-privacy. `npm run validate` checks the author and privacy links.
 - The README needs an "Example prompts" section with at least three prompts that work, which Anthropic's [Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) asks for. `npm run validate` counts them. Try each one before a release.
 - Bump `version` in `plugin.json` for every listing update.
 - Once the plugin is listed, change the "Using Claude on the web, desktop or phone?" paragraph in the listing README to the directory install.
@@ -59,7 +59,7 @@ To update an uploaded plugin, open it, select **More actions**, then **Replace f
 
 ## Gemini
 
-Google takes Lantern Promos in two places.
+Google takes Lantern Shopping in two places.
 
 - **The Gemini app** takes the live server as a connected app, which Google reviews. No file in this repo is involved. The steps and the listing text are in [gemini-connected-app.md](gemini-connected-app.md).
 - **Gemini CLI** installs this repo as an extension, described below.
@@ -87,7 +87,7 @@ Antigravity, Google's agent app and CLI, also installs the repo's root as the pl
 | `.antigravity-plugin/plugin.json` | The manifest. Antigravity reads it ahead of the root `plugin.json`, which is Perplexity's copy of the Claude Code manifest |
 | `.antigravity-plugin/README.md` | The page the Marketplace shows before someone installs |
 | `mcp_config.json` | The connector. Antigravity ignores `.mcp.json` and `mcp.json` |
-| `assets/logo.svg` | The logo: the Lantern Promos icon from lanternpromos.com with a transparent margin, as Antigravity asks |
+| `assets/logo.svg` | The logo: the Lantern Shopping icon from lanternshopping.com with a transparent margin, as Antigravity asks |
 | `skills/` | The skills, the same root copy Perplexity and Gemini CLI read. Antigravity runs each skill as a slash command, such as `/find-codes-and-deals` |
 
 ```bash
@@ -112,13 +112,13 @@ Then add that line, and the link `antigravity://plugin/lantern-promos?marketplac
 
 OpenAI uses one plugin format for ChatGPT and Codex, and one public plugin directory for both. A plugin carries skills and tool servers. The repo's root is the OpenAI plugin, beside the files Perplexity, Gemini CLI and Antigravity read there.
 
-| OpenAI product | How it gets Lantern Promos | Status |
+| OpenAI product | How it gets Lantern Shopping | Status |
 | --- | --- | --- |
 | Codex CLI | `codex plugin marketplace add lanterninc/lantern-promos-plugin`, then `codex plugin add lantern-promos@lantern-promos` | Works. Tried from a checkout with Codex CLI 0.160.1: the three skills and the server load |
 | Codex and Work in the ChatGPT desktop app | The same marketplace. Restart the app after adding it, then install from **Plugins** | Not tried |
 | ChatGPT on the web, desktop and phone, in Chat and Work | OpenAI's plugin directory, after OpenAI reviews the plugin | Published, version 0.2.3 on December 14, 2026. Sign-in does not open there: OpenAI still has the listing saved with no authentication, see [Sign-in on the published plugin](#sign-in-on-the-published-plugin) |
 | A ChatGPT Business, Enterprise or Edu workspace | An admin imports this repo under **Admin**, **Plugins**, **Add**, **Import marketplace** | Not tried |
-| One ChatGPT account, for testing | **Plugins**, **+**, **Add custom MCP server**, with `https://mcp.lanternpromos.com/mcp` and the mixed sign-in option, which allows both no sign-in and OAuth. This adds the tools without the skills | OpenAI's own test path. Added with no authentication on December 11, 2026: search worked, and asking for deal alerts failed with "This app does not provide a browser setup URL right now". Not yet tried with mixed sign-in |
+| One ChatGPT account, for testing | **Plugins**, **+**, **Add custom MCP server**, with `https://mcp.lanternshopping.com/mcp` and the mixed sign-in option, which allows both no sign-in and OAuth. This adds the tools without the skills | OpenAI's own test path. Tested on the old domain without authentication on December 11, 2026. search worked, and asking for deal alerts failed with "This app does not provide a browser setup URL right now". Not yet tried with mixed sign-in |
 | Codex in VS Code and other editors | None. OpenAI's IDE extension does not load plugins | |
 
 ChatGPT also takes a skill on its own, uploaded under **Plugins**, **Skills**. That is no use here: without the server, the skill has no tools to call.
@@ -128,7 +128,7 @@ ChatGPT also takes a skill on its own, uploaded under **Plugins**, **Skills**. T
 | File | What it holds |
 | --- | --- |
 | `.codex-plugin/plugin.json` | The manifest, with the directory listing and the review cases. Codex reads it ahead of the root `plugin.json`, which is Perplexity's copy of the Claude Code manifest |
-| `.mcp.json` | The connector. `extensions.com.openai.auth` declares mixed sign-in: search needs none, and the deal alert tools need OAuth. ChatGPT never offers sign-in for a server declared with none. `client.mode` is `dcr`, since lanternpromos.com registers clients itself and does not offer client ID metadata documents. `authorizationUrl`, `tokenUrl` and `registrationUrl` repeat what the server's OAuth discovery says, since OpenAI requires them in the ZIP all the same and reports `mcp_auth_incomplete` without them. The server is named `lanternpromos`, not `lantern-promos` like the other apps' connectors: OpenAI's directory created the plugin with that name, and it refuses an upload that adds, removes or renames a server |
+| `.mcp.json` | The connector. `extensions.com.openai.auth` declares mixed sign-in: search needs none, and the deal alert tools need OAuth. ChatGPT never offers sign-in for a server declared with none. `client.mode` is `dcr`, since lanternshopping.com registers clients itself and does not offer client ID metadata documents. `authorizationUrl`, `tokenUrl` and `registrationUrl` repeat what the server's OAuth discovery says, since OpenAI requires them in the ZIP all the same and reports `mcp_auth_incomplete` without them. The server is named `lanternpromos`, not `lantern-promos` like the other apps' connectors: OpenAI's directory created the plugin with that name, and it refuses an upload that adds, removes or renames a server |
 | `.agents/plugins/marketplace.json` | The Codex marketplace. It lists the repo's root as the plugin. Without it, Codex would take `plugins/lantern-promos/` from `.claude-plugin/marketplace.json` |
 | `assets/logo.svg` | The icon and logo, the same file Antigravity uses |
 | `skills/` | The skills, the same root copies the other apps read. OpenAI's skills are the same `SKILL.md` files |
@@ -145,7 +145,7 @@ The skills name no other AI product, as OpenAI asks. The commands, `/lantern-pro
 
 Whoever submits needs **Apps Management Write** in Lantern's OpenAI organization, which owners have, and a verified organization, under **Settings**, **General**, so the listing says Lantern.
 
-1. Check for an existing plugin first. The server already answers `https://mcp.lanternpromos.com/.well-known/openai-apps-challenge` with a token, so someone has started OpenAI's domain check before. If Lantern's organization already has a Lantern Promos app or plugin, upload to it with **Upload plugin to make changes** rather than creating a second one.
+1. Check for an existing plugin first. Verify the new host at `https://mcp.lanternshopping.com/.well-known/openai-apps-challenge` using the token from the portal. If Lantern's organization already has a Lantern Shopping app or plugin, upload to it with **Upload plugin to make changes** rather than creating a second one.
 2. Make the ZIP from the repo's root. It holds only the OpenAI files, so the portal sees one manifest:
 
    ```bash
@@ -153,7 +153,7 @@ Whoever submits needs **Apps Management Write** in Lantern's OpenAI organization
    ```
 
 3. At https://platform.openai.com/plugins, select **Upload new or existing plugin**, choose the verified developer identity, and upload the ZIP. Fix anything **Metadata & Skills** reports, then upload again.
-4. Under **MCPs**, open `lanternpromos` and check that **Authentication** shows mixed sign-in, not none, before you connect or submit. The page may show only a check mark, whose label for screen readers names the setting. If a new plugin shows none, the ZIP is an old one (0.2.0 declared none): check `.mcp.json` inside it. If the published plugin shows none, neither a new ZIP nor **Reconnect** changes it, see [Sign-in on the published plugin](#sign-in-on-the-published-plugin). Serve the token the portal shows at `https://mcp.lanternpromos.com/.well-known/openai-apps-challenge`, as plain text, and verify the domain. If the portal asks you to sign in to scan the server, sign in on lanternpromos.com and select **Connect**. Wait for the tool scan, fix what it finds on the server, then select **Rescan**.
+4. Under **MCPs**, open `lanternpromos` and check that **Authentication** shows mixed sign-in, not none, before you connect or submit. The page may show only a check mark, whose label for screen readers names the setting. If a new plugin shows none, the ZIP is an old one (0.2.0 declared none): check `.mcp.json` inside it. If the published plugin shows none, neither a new ZIP nor **Reconnect** changes it, see [Sign-in on the published plugin](#sign-in-on-the-published-plugin). Serve the token the portal shows at `https://mcp.lanternshopping.com/.well-known/openai-apps-challenge`, as plain text, and verify the domain. If the portal asks you to sign in to scan the server, sign in on lanternshopping.com and select **Connect**. Wait for the tool scan, fix what it finds on the server, then select **Rescan**.
 5. Under **Review information**, check the review cases imported from the manifest. Run each one in ChatGPT first, as [e2e-checklist.md](e2e-checklist.md#chatgpt) describes. Add a link to a video that shows them, which the manifest leaves out. `.mcp.json` declares sign-in, so also give a reviewer account under **Review details**, as the sign-in note below says.
 6. Select **Submit for review** and accept the policy statements. OpenAI emails its decision.
 7. Once approved, select **Publish plugin**. Then add the directory install to this repo's README.
@@ -186,7 +186,7 @@ Checked against the live server on December 9, 2026.
 | Streamable HTTP at a public HTTPS address | Yes |
 | The portal's token at `/.well-known/openai-apps-challenge` | A token from an earlier check is there. The portal may show a new one |
 | `readOnlyHint`, `destructiveHint` and `openWorldHint` on every tool | Set on all 12 tools. But `find_store_coupons`, `find_deals`, `get_apply_link` and the two Black Friday tools say `readOnlyHint: false`. OpenAI's guidelines want `true` for tools that only look things up, and its scan flags wrong hints |
-| Sign-in that matches `auth` in `.mcp.json` | Yes, checked December 11, 2026. Search needs none. `list_deal_alerts`, `stop_deal_alert` and `delete_my_account` need OAuth, and `create_deal_alert` works with or without it. `https://lanternpromos.com/.well-known/oauth-authorization-server` names the endpoints and dynamic registration. Signed out, the OAuth tools answer ChatGPT with an error that carries `_meta["mcp/www_authenticate"]` |
+| Sign-in that matches `auth` in `.mcp.json` | Verify again on the new domain before publishing. The old domain passed on December 11, 2026. Search needs none. `list_deal_alerts`, `stop_deal_alert` and `delete_my_account` need OAuth, and `create_deal_alert` works with or without it. `https://lanternshopping.com/.well-known/oauth-authorization-server` names the endpoints and dynamic registration. Signed out, the OAuth tools answer ChatGPT with an error that carries `_meta["mcp/www_authenticate"]` |
 | UI that follows OpenAI's UI guidelines | `find_store_coupons`, `find_black_friday_store_discounts`, `send_offer_feedback` and `show_deals` return UI. If it embeds outside pages, the review asks why |
 
 Before review:
@@ -196,10 +196,10 @@ Before review:
 
 ### Listing choices
 
-- **Developer.** `author.name` and `interface.developerName` say Listenmore Technology Inc, the company that runs Lantern Promos.
+- **Developer.** `author.name` and `interface.developerName` say Listenmore Technology Inc, the company that runs Lantern Shopping.
 - **Category.** OpenAI's categories have no shopping one, so the manifest uses `Other`.
 - **Countries.** `publication.countries` is `["US"]`, as for the Gemini app, since prices and alert limits are in US dollars. `[]` lists it everywhere.
-- **Support page.** `https://lantern.is/contact`, since the page is for shoppers, not developers. lanternpromos.com has no contact page. The author, privacy and terms links are on lanternpromos.com, and `npm run validate` keeps them there.
+- **Support page.** `https://lantern.is/contact`, since the page is for shoppers, not developers. lanternshopping.com has no contact page. The author, privacy and terms links are on lanternshopping.com, and `npm run validate` keeps them there.
 
 ### Not confirmed
 
@@ -215,7 +215,7 @@ OpenAI's guides: [Package your plugin](https://developers.openai.com/plugins/bui
 
 ## When the server changes
 
-`scripts/tools.mjs` pins the server address and the tool names the skills and commands may use. It also lists the tools the server keeps for its own Lantern Promos card, such as `send_offer_feedback`, which an assistant must not call: the wording never names them, and `npm run check:live` does not note them. When the Lantern Promos server adds, renames or removes a tool, update those lists and the wording together.
+`scripts/tools.mjs` pins the server address and the tool names the skills and commands may use. It also lists the tools the server keeps for its own Lantern Shopping card, such as `send_offer_feedback`, which an assistant must not call: the wording never names them, and `npm run check:live` does not note them. When the Lantern Shopping server adds, renames or removes a tool, update those lists and the wording together.
 
 `npm run check:live` exits 1 when the server no longer has a pinned tool, and 2 when the server could not be asked at all, which says nothing about the tools. The `live` workflow runs it every week and on every push to `main`.
 

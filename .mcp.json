@@ -2,14 +2,14 @@
   "mcpServers": {
     "lanternpromos": {
       "type": "http",
-      "url": "https://mcp.lanternpromos.com/mcp",
+      "url": "https://mcp.lanternshopping.com/mcp",
       "extensions": {
         "com.openai": {
           "auth": {
             "type": "mixed",
-            "authorizationUrl": "https://lanternpromos.com/oauth/authorize",
-            "tokenUrl": "https://lanternpromos.com/oauth/token",
-            "registrationUrl": "https://lanternpromos.com/oauth/register",
+            "authorizationUrl": "https://lanternshopping.com/oauth/authorize",
+            "tokenUrl": "https://lanternshopping.com/oauth/token",
+            "registrationUrl": "https://lanternshopping.com/oauth/register",
             "client": { "mode": "dcr" }
           }
         }

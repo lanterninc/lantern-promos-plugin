@@ -93,7 +93,7 @@ test('the command exits 0 and notes a tool the plugin does not name', async () =
   assert.match(run.stdout, new RegExp(`All ${TOOLS.length} tools the plugin names are served by http://127\\.0\\.0\\.1:\\d+/mcp\\.`));
 });
 
-test('the command does not note the tools kept for the Lantern Promos card', async () => {
+test('the command does not note the tools kept for the Lantern Shopping card', async () => {
   const run = await withServer(200, listAnswer(...TOOLS, ...CARD_TOOLS), runCommand);
   assert.equal(run.status, 0);
   assert.doesNotMatch(run.stdout, /Note:/);
