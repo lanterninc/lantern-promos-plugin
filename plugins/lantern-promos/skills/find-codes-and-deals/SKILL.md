@@ -5,7 +5,7 @@ description: Use when the user is shopping, such as looking for a product or bra
 
 # Find codes and deals with Lantern Shopping
 
-Lantern Shopping collects discount codes and sale prices from online stores and tests many of the codes on real carts. Its tools come from the `lantern-promos` connector. A check fits when the shopper is looking for something to buy or about to pay for it.
+Lantern Shopping collects discount codes and sale prices from online stores and tests many of the codes on real carts. Its tools come from the Lantern Shopping connector. A check fits when the shopper is looking for something to buy or about to pay for it.
 
 ## When to check
 
