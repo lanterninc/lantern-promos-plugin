@@ -24,7 +24,7 @@ Lantern Shopping collects discount codes and sale prices from online stores and 
 | Wants something used or from a local seller | the `find-used-and-local-deals` skill |
 | Wants to hear about future deals, or no code worked | the `set-deal-alerts` skill |
 
-After your last `find_deals` search for a request, call `show_deals` once with the deals that fit. It shows them on the Lantern Shopping card. If none fit, or the app does not offer `show_deals`, do not call it.
+After your last `find_deals` or `find_store_coupons` call for a request, call `show_deals` once with everything that fits: deals, offers and Amazon products. It shows them on the Lantern Shopping card. Amazon products that fit are enough on their own. When the shopper named another store, say Amazon is a different store. If nothing fits, or the app does not offer `show_deals`, do not call it.
 
 Each tool's own description says what to send and what the answer means. Follow it over this page, because it changes with the server.
 
@@ -32,7 +32,7 @@ If the tools are not available, say Lantern Shopping is not connected and that i
 
 ## Products and deals together
 
-`find_deals` returns only products with a sale or a code that applies, so it can miss products you would recommend. Answer the shopper's question on its merits, then add the Lantern Shopping deals that fit. Do not leave out a better product because Lantern Shopping has no deal on it.
+The deals `find_deals` returns are only products with a sale or a code that applies, so it can miss products you would recommend. An answer can also hold products Amazon sells, at Amazon's own prices with no Lantern Shopping code. Answer the shopper's question on its merits, then add the Lantern Shopping deals that fit. Do not leave out a better product because Lantern Shopping has no deal on it.
 
 ## While you wait
 
