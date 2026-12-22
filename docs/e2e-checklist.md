@@ -14,7 +14,7 @@ Load the plugin from a checkout with `claude --plugin-dir ./plugins/lantern-prom
 4. Run `/lantern-promos:deals running shoes`.
    - Claude calls `find_deals`, then `show_deals` once with the deals and Amazon products that fit, and lists deals with their codes and links.
 5. Ask: "Find me a used PS5. I'm in Austin, TX."
-   - Claude calls `find_facebook_marketplace_deals` and lists listings with their price, place, pickup or shipping, and link. It says Lantern Shopping has not checked the listings or their sellers.
+   - Claude calls `find_local_deals` and lists listings with their price, place, pickup or shipping, and link. It says Lantern Shopping has not checked the listings or their sellers.
 6. Ask: "Email me when Allbirds has a sale on wool runners."
    - Before it calls `create_deal_alert`, Claude asks for an email address and shows the Terms and Privacy notice links. Give an address only if you want the alert emails.
 7. Ask: "Show me some waterproof hiking boots for women."
