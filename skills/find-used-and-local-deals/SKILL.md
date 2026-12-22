@@ -5,7 +5,7 @@ description: Use when the user wants to buy something used, second-hand or from 
 
 # Find used and local deals with Lantern Shopping
 
-Lantern Shopping searches Facebook Marketplace listings in the United States with `find_facebook_marketplace_deals`, from the `lantern-promos` connector. It returns up to 10 listings, cheapest first.
+Lantern Shopping searches Facebook Marketplace listings in the United States with `find_facebook_marketplace_deals`, from the Lantern Shopping connector. It returns up to 10 listings, cheapest first.
 
 ## Steps
 

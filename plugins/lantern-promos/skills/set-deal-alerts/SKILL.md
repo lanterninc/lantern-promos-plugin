@@ -5,7 +5,7 @@ description: Use when the user wants to hear about future deals, sales or price 
 
 # Set deal alerts with Lantern Shopping
 
-A Lantern Shopping deal alert watches a store, a product, or both, and emails the shopper when a new deal matches, for 90 days. Its tools come from the `lantern-promos` connector.
+A Lantern Shopping deal alert watches a store, a product, or both, and emails the shopper when a new deal matches, for 90 days. Its tools come from the Lantern Shopping connector.
 
 ## When to offer one
 
