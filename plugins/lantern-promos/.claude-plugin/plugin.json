@@ -2,7 +2,7 @@
   "name": "lantern-promos",
   "displayName": "Lantern Shopping - Deals & Verified Coupons",
   "description": "Finds discount codes and sale prices while you shop. Claude checks Lantern Shopping for codes a real cart accepted, products on sale, and a link that opens the store with the code applied.",
-  "version": "0.2.11",
+  "version": "0.2.12",
   "author": { "name": "Listenmore Technology Inc", "url": "https://lanternshopping.com" },
   "homepage": "https://lanternshopping.com",
   "privacyPolicyUrl": "https://lanternshopping.com/privacy",
