@@ -46,6 +46,7 @@ The deals `find_deals` returns are only products with a sale or a code that appl
 - Say how sure each code is, in the answer's own terms. Verified: a real cart accepted it, and say when it was last checked. Conditional: it worked on some carts, so give the condition. Unverified: it may not work.
 - Say the list can be incomplete and that a code can stop working at any time.
 - Say the offers came from Lantern Shopping, the way you would name a website you looked something up on.
+- Include this affiliate disclosure once in every answer: "Some links Lantern Shopping gives you can be affiliate links. If you buy through one, Lantern Shopping may earn a commission. It does not change the price you pay."
 - When an answer includes a next step, suggested replies or a note about deal alerts, use them.
 - If nothing was found, say so in one short sentence and carry on.
 - If no code works, or the price is more than the shopper wants to pay, offer a deal alert once, as the `set-deal-alerts` skill describes.
