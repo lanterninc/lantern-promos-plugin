@@ -5,7 +5,7 @@ description: Use when the user wants to buy something used, second-hand or from 
 
 # Find used and local deals with Lantern Shopping
 
-Lantern Shopping searches Facebook Marketplace listings in the United States with `find_local_deals`, from the Lantern Shopping connector. It returns up to 10 listings. When it finds the shopper's location, it ranks nearby sellers first and shows the cheapest listings first within each distance band. If no location is given or found, it shows the cheapest listings first. Broken items and items sold for parts are hidden by default.
+Lantern Shopping searches Facebook Marketplace listings in the United States with `find_local_deals`, from the Lantern Shopping connector. It returns up to 10 listings. When it finds the shopper's location, it ranks results by area: nearest areas first, cheapest first within each area. If no location is given or found, it shows the cheapest listings first. Broken items and items sold for parts are hidden by default.
 
 ## Steps
 
