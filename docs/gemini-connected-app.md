@@ -89,13 +89,13 @@ Check Lantern Shopping for a code before I check out at uniqlo.com
 **Terms of Service URL**
 
 ```text
-https://lantern.is/shopper-terms
+https://lanternshopping.com/terms
 ```
 
 **Policy URL**
 
 ```text
-https://lantern.is/shopper-privacy
+https://lanternshopping.com/privacy
 ```
 
 **Website URL**

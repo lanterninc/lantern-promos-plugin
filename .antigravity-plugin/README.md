@@ -34,6 +34,6 @@ Or run a skill directly: `/find-codes-and-deals`, `/find-used-and-local-deals` o
 
 ## Privacy
 
-The agent sends Lantern Shopping the store or product you ask about and, when you ask it to test a code, the items you picked. For a Facebook Marketplace search it sends the ZIP code or city you give, and for a deal alert, the email address you give. How Lantern handles that: https://lantern.is/shopper-privacy
+The agent sends Lantern Shopping the store or product you ask about and, when you ask it to test a code, the items you picked. For a Facebook Marketplace search it sends the ZIP code or city you give, and for a deal alert, the email address you give. How Lantern handles that: https://lanternshopping.com/privacy
 
-Made by [Lantern](https://lantern.is). MIT License.
+Made by [Lantern](https://lanternshopping.com). MIT License.
