@@ -11,6 +11,14 @@ export const TOOLS = [
   'create_deal_alert',
   'list_deal_alerts',
   'stop_deal_alert',
+  'get_shopping_profile',
+  'save_shopping_rule',
+  'remove_shopping_rule',
+  'save_shopping_detail',
+  'remove_shopping_detail',
+  'save_purchase',
+  'list_purchases',
+  'remove_purchase',
   'delete_my_account',
 ];
 // Tools the server keeps for its own Lantern Shopping card, which an assistant must not call. The skill and commands
