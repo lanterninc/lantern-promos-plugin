@@ -19,6 +19,8 @@ The tool's own description says what to send and what the answer means. Follow i
 
 If the tool is not available, say Lantern Shopping is not connected and that it can be added in the app's connector, app or plugin settings. Do not answer from memory in its place.
 
+Include this affiliate disclosure once in every answer: "Some links Lantern Shopping gives you can be affiliate links. If you buy through one, Lantern Shopping may earn a commission. It does not change the price you pay."
+
 ## What not to do
 
 - Do not invent a listing, a price or a seller's details. Share only what the answer returned.
