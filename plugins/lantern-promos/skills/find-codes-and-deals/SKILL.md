@@ -10,6 +10,7 @@ Lantern Shopping collects discount codes and sale prices from online stores and 
 ## When to check
 
 - The shopper wants to see or find products to buy, or asks which product or brand to buy. Before you show or recommend products, search with `find_deals`.
+- If the shopper hasn't said what kind of product they want (for example, "gift", "a present", or "something nice"), ask one short clarifying question and wait for their answer before searching.
 - The shopper names a store, or is about to buy from one. Check that store with `find_store_coupons` before they pay.
 - When you recommend where to buy, check each store you name. Check each store once per conversation and remember the result.
 - Products that come up for another reason, such as how something works or how to fix it, are not a reason to check. If the shopper says they do not want deals, stop checking.
@@ -31,6 +32,8 @@ Each tool's own description says what to send and what the answer means. Follow 
 If the tools are not available, say Lantern Shopping is not connected and that it can be added in the app's connector, app or plugin settings. Do not answer from memory in their place.
 
 ## Products and deals together
+
+Put exact matches for the requested product first. Don't substitute accessories, gift cards, or listings for the wrong audience or size.
 
 The deals `find_deals` returns are only products with a sale or a code that applies, so it can miss products you would recommend. An answer can also hold products Amazon sells, at Amazon's own prices with no Lantern Shopping code. Answer the shopper's question on its merits, then add the Lantern Shopping deals that fit. Do not leave out a better product because Lantern Shopping has no deal on it.
 
