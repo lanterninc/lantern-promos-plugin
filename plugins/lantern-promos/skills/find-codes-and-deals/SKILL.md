@@ -23,6 +23,7 @@ Lantern Shopping collects discount codes and sale prices from online stores and 
 | Has picked an item and wants the codes tested on it, or wants a link with the code applied | `get_apply_link` |
 | Wants something used or from a local seller | the `find-used-and-local-deals` skill |
 | Wants to hear about future deals, or no code worked | the `set-deal-alerts` skill |
+| Has saved shopping rules, household sizes, or wants to reorder a past purchase | the `shopping-profile` skill |
 
 After your last `find_deals` or `find_store_coupons` call for a request, call `show_deals` once with everything that fits: deals, offers and Amazon products. It shows them on the Lantern Shopping card. Amazon products that fit are enough on their own. When the shopper named another store, say Amazon is a different store. If nothing fits, or the app does not offer `show_deals`, do not call it.
 
